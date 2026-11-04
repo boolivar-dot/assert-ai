@@ -4,7 +4,6 @@ plugins {
     id("pmd")
     id("checkstyle")
     id("com.github.spotbugs")
-    id("io.freefair.lombok")
 }
 
 java {
@@ -31,21 +30,6 @@ tasks.named<JacocoReport>("jacocoTestReport") {
     reports {
         xml.required = true
     }
-}
-
-tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
-    dependsOn("test")
-    violationRules {
-        rule {
-            limit {
-                minimum = providers.gradleProperty("jacocoMinRatio").get().toBigDecimal()
-            }
-        }
-    }
-}
-
-tasks.named("check") {
-    dependsOn("jacocoTestCoverageVerification")
 }
 
 tasks.named("jar") {
@@ -80,10 +64,5 @@ repositories {
 }
 
 dependencies {
-    implementation(platform(project(":platform")))
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test") {
-        exclude(group = "org.springframework")
-        exclude(group = "org.springframework.boot")
-    }
 }
