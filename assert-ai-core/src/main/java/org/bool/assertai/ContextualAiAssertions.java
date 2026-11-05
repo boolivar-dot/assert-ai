@@ -5,17 +5,16 @@ import java.util.List;
 
 public class ContextualAiAssertions {
 
+    private final AiAssertionEvaluator evaluator;
+
     private final List<String> context;
 
-    ContextualAiAssertions() {
-        this(List.of());
-    }
-
-    ContextualAiAssertions(List<String> context) {
+    ContextualAiAssertions(AiAssertionEvaluator evaluator, List<String> context) {
+        this.evaluator = evaluator;
         this.context = context;
     }
 
     public AiAssert assertAiThat(String actual) {
-        return new AiAssert(actual, new ArrayList<>(context));
+        return new AiAssert(actual, new ArrayList<>(context), evaluator);
     }
 }
