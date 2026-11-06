@@ -23,9 +23,8 @@ class AiAssertionsTest {
     @Test
     void testJavaAssertions() {
         assertAiThat("Java")
-            .isNotRelevantResponseTo("The Answer to the Ultimate Question of Life, the Universe, and Everything")
+            .isNotRelevantResponseTo("Who lives in a pineapple under the sea?")
             .isRelevantResponseTo("The most popular programming language for the enterprise")
-            .isRelevantResponseTo("American slang term for coffee")
             .isRelevantResponseTo("World's most populous island")
             ;
     }

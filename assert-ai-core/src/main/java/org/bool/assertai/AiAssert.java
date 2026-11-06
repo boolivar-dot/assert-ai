@@ -33,14 +33,14 @@ public class AiAssert {
     }
 
     public AiAssert isNotRelevantResponseTo(String query) {
-        if (evaluator.evaluate("Respond only true or false.\n'" + actual + "' is a relevant response to: '" + query + "'")) {
+        if (evaluator.evaluate("'" + actual + "' is a relevant response to: '" + query + "'")) {
             throw new AssertionError("'" + actual + "' should be irrelevant response to '" + query + "'");
         }
         return this;
     }
 
     public AiAssert isRelevantResponseTo(String query) {
-        if (!evaluator.evaluate("Respond only true or false.\n'" + actual + "' is a relevant response to '" + query + "'")) {
+        if (!evaluator.evaluate("'" + actual + "' is a relevant response to '" + query + "'")) {
             throw new AssertionError("'" + actual + "' is not a relevant response to '" + query + "'");
         }
         return this;
