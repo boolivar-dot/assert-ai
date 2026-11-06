@@ -1,6 +1,5 @@
 package org.bool.assertai;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
@@ -20,13 +19,12 @@ public class AiAssert {
     }
 
     public AiAssert withContext(String context) {
-        this.context.add(context);
-        return this;
+        return withContext(List.of(context));
     }
 
-    public AiAssert withContext(String... context) {
-        this.context.addAll(Arrays.asList(context));
-        return this;
+    public AiAssert withContext(String context1, String... context) {
+        this.context.add(context1);
+        return withContext(List.of(context));
     }
 
     public AiAssert withContext(Collection<String> context) {
