@@ -2,7 +2,11 @@ package org.bool.assertai;
 
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
-import com.openai.models.responses.StructuredResponseCreateParams;
+import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.chat.completions.ChatCompletionCreateParams;
+
+import java.util.Locale;
+import java.util.NoSuchElementException;
 
 public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
 
@@ -18,18 +22,29 @@ public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
 
     @Override
     public boolean evaluate(String input) {
-        var model = client.models().list().items().getFirst().id();
-        var request = StructuredResponseCreateParams.<Boolean>builder()
-            .input(input)
+        String model = client.models().list().items().getFirst().id();
+        ChatCompletionCreateParams request = ChatCompletionCreateParams.builder()
+            .addUserMessage(input)
             .model(model)
-            .text(Boolean.class)
             .build();
-        var response = client.responses().create(request);
-        return response.output().stream()
-            .flatMap(rsp -> rsp.message().stream())
-            .flatMap(msg -> msg.content().stream())
-            .flatMap(content -> content.outputText().stream())
-            .findFirst()
-            .orElseThrow();
+
+        ChatCompletion response = client.chat()
+            .completions()
+            .create(request);
+
+        String result = response.choices().getFirst()
+            .message()
+            .content()
+            .orElseThrow(() -> new NoSuchElementException("No response from the model"))
+            .trim()
+            .toLowerCase(Locale.ROOT);
+
+        if (result.contains("true")) {
+            return true;
+        } else if (result.contains("false")) {
+            return false;
+        } else {
+            throw new IllegalStateException("Expected model response 'true' or 'false' but received: '" + result + "'");
+        }
     }
 }
