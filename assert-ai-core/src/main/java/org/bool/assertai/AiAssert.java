@@ -28,16 +28,16 @@ public class AiAssert {
         return new ContextualAiAssert(actual, new ArrayList<>(context), evaluator);
     }
 
-    public AiAssert isNotRelevantResponseTo(String query) {
-        if (evaluator.evaluate("'" + actual + "' is a relevant response to: '" + query + "'")) {
-            throw new AssertionError("'" + actual + "' should be irrelevant response to '" + query + "'");
+    public AiAssert isRelevantResponseTo(String query) {
+        if (!actualIsRelevantResponseTo(query)) {
+            throw new AssertionError("'" + actual + "' is not a relevant response to '" + query + "'");
         }
         return this;
     }
 
-    public AiAssert isRelevantResponseTo(String query) {
-        if (!evaluator.evaluate("'" + actual + "' is a relevant response to '" + query + "'")) {
-            throw new AssertionError("'" + actual + "' is not a relevant response to '" + query + "'");
+    public AiAssert isNotRelevantResponseTo(String query) {
+        if (actualIsRelevantResponseTo(query)) {
+            throw new AssertionError("'" + actual + "' should be irrelevant response to '" + query + "'");
         }
         return this;
     }
@@ -51,7 +51,7 @@ public class AiAssert {
     }
 
     public AiAssert isRelevantTo(String context) {
-        if (!evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context + "'")) {
+        if (!actualIsRelevantTo(context)) {
             throw new AssertionError("'" + actual + "' is not relevant to '" + context + "'");
         }
         return this;
@@ -66,9 +66,17 @@ public class AiAssert {
     }
 
     public AiAssert isNotRelevantTo(String context) {
-        if (evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context + "'")) {
+        if (actualIsRelevantTo(context)) {
             throw new AssertionError("'" + actual + "' should be irrelevant to '" + context + "'");
         }
         return this;
+    }
+
+    private boolean actualIsRelevantResponseTo(String query) {
+        return evaluator.evaluate("'" + actual + "' is a relevant response to: '" + query + "'");
+    }
+
+    private boolean actualIsRelevantTo(String context) {
+        return evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context + "'");
     }
 }
