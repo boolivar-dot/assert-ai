@@ -9,11 +9,7 @@ public class AiAssertions {
     private AiAssertions() {
     }
 
-    public static ContextualAiAssertions givenContext(String context) {
-        return new ContextualAiAssertions(evaluator, List.of(context));
-    }
-
-    public static ContextualAiAssertions givenContext(String... context) {
+    public static ContextualAiAssertions givenContext(String context1, String... context) {
         return new ContextualAiAssertions(evaluator, List.of(context));
     }
 
@@ -22,7 +18,6 @@ public class AiAssertions {
     }
 
     public static AiAssert assertAiThat(String actual) {
-        return new ContextualAiAssertions(evaluator, List.of())
-            .assertAiThat(actual);
+        return new AiAssert(actual, evaluator);
     }
 }

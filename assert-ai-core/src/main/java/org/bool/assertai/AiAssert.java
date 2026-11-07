@@ -1,5 +1,6 @@
 package org.bool.assertai;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
@@ -8,28 +9,23 @@ public class AiAssert {
 
     private final String actual;
 
-    private final List<String> context;
-
     private final AiAssertionEvaluator evaluator;
 
-    AiAssert(String actual, List<String> context, AiAssertionEvaluator evaluator) {
+    AiAssert(String actual, AiAssertionEvaluator evaluator) {
         this.actual = actual;
-        this.context = context;
         this.evaluator = evaluator;
     }
 
-    public AiAssert withContext(String context) {
+    public ContextualAiAssert withContext(String context) {
         return withContext(List.of(context));
     }
 
-    public AiAssert withContext(String context1, String... context) {
-        this.context.add(context1);
-        return withContext(List.of(context));
+    public ContextualAiAssert withContext(String context1, String... context) {
+        return withContext(Stream.concat(Stream.of(context1), Stream.of(context)).toList());
     }
 
-    public AiAssert withContext(Collection<String> context) {
-        this.context.addAll(context);
-        return this;
+    public ContextualAiAssert withContext(List<String> context) {
+        return new ContextualAiAssert(actual, new ArrayList<>(context), evaluator);
     }
 
     public AiAssert isNotRelevantResponseTo(String query) {

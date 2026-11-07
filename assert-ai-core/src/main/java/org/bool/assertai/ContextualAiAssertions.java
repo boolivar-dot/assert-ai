@@ -14,7 +14,7 @@ public class ContextualAiAssertions {
         this.context = context;
     }
 
-    public AiAssert assertAiThat(String actual) {
-        return new AiAssert(actual, new ArrayList<>(context), evaluator);
+    public ContextualAiAssert assertAiThat(String actual) {
+        return new ContextualAiAssert(actual, new ArrayList<>(context), evaluator);
     }
 }
