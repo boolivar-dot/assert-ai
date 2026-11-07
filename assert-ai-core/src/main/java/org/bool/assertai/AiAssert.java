@@ -56,4 +56,19 @@ public class AiAssert {
         }
         return this;
     }
+
+    public AiAssert isNotRelevantTo(String context1, String... context) {
+        return isNotRelevantTo(Stream.concat(Stream.of(context1), Stream.of(context)).toList());
+    }
+
+    public AiAssert isNotRelevantTo(Collection<String> context) {
+        return isNotRelevantTo(String.join("\n", context));
+    }
+
+    public AiAssert isNotRelevantTo(String context) {
+        if (evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context + "'")) {
+            throw new AssertionError("'" + actual + "' should be irrelevant to '" + context + "'");
+        }
+        return this;
+    }
 }
