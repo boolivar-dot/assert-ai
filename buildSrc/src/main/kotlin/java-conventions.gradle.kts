@@ -63,6 +63,9 @@ repositories {
     mavenCentral()
 }
 
-dependencies {
+val libs = the<VersionCatalogsExtension>().named("libs")
 
+dependencies {
+    testImplementation(libs.findBundle("testing").get())
+    testRuntimeOnly(libs.findBundle("testing.runtime").get())
 }

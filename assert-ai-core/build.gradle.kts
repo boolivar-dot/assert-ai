@@ -5,6 +5,4 @@ plugins {
 
 dependencies {
     implementation(libs.openai.java)
-    testImplementation(libs.bundles.testing)
-    testRuntimeOnly(libs.bundles.testing.runtime)
 }
