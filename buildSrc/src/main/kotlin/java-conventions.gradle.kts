@@ -7,33 +7,32 @@ plugins {
 }
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
     withJavadocJar()
     withSourcesJar()
 }
 
-tasks.withType<Javadoc>().configureEach {
-    options {
-        this as CoreJavadocOptions
-        addBooleanOption("Xdoclint:none", true)
+tasks {
+    named<JavaCompile>("compileJava") {
+        options.release = 8
     }
-}
-
-tasks.named<Test>("test") {
-    useJUnitPlatform()
-    finalizedBy("jacocoTestReport")
-}
-
-tasks.named<JacocoReport>("jacocoTestReport") {
-    reports {
-        xml.required = true
+    named<Test>("test") {
+        useJUnitPlatform()
+        finalizedBy("jacocoTestReport")
     }
-}
-
-tasks.named("jar") {
-    dependsOn("check")
+    withType<Javadoc>().configureEach {
+        options {
+            this as CoreJavadocOptions
+            addBooleanOption("Xdoclint:none", true)
+        }
+    }
+    named<JacocoReport>("jacocoTestReport") {
+        reports {
+            xml.required = true
+        }
+    }
+    named("jar") {
+        dependsOn("check")
+    }
 }
 
 checkstyle {
