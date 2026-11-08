@@ -2,6 +2,8 @@ package org.bool.assertai;
 
 import java.util.List;
 
+import static org.bool.assertai.AiAssert.toList;
+
 public class AiAssertions {
 
     private static final AiAssertionEvaluator evaluator = new OpenAiAssertionEvaluator();
@@ -10,7 +12,7 @@ public class AiAssertions {
     }
 
     public static ContextualAiAssertions givenContext(String context1, String... context) {
-        return new ContextualAiAssertions(evaluator, List.of(context));
+        return new ContextualAiAssertions(evaluator, toList(context1, context));
     }
 
     public static ContextualAiAssertions givenContext(List<String> context) {

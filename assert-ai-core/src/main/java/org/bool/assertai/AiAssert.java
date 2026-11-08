@@ -2,7 +2,9 @@ package org.bool.assertai;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class AiAssert {
@@ -17,11 +19,11 @@ public class AiAssert {
     }
 
     public ContextualAiAssert withContext(String context) {
-        return withContext(List.of(context));
+        return withContext(Collections.singletonList(context));
     }
 
     public ContextualAiAssert withContext(String context1, String... context) {
-        return withContext(Stream.concat(Stream.of(context1), Stream.of(context)).toList());
+        return withContext(toList(context1, context));
     }
 
     public ContextualAiAssert withContext(List<String> context) {
@@ -43,7 +45,7 @@ public class AiAssert {
     }
 
     public AiAssert isRelevantTo(String context1, String... context) {
-        return isRelevantTo(Stream.concat(Stream.of(context1), Stream.of(context)).toList());
+        return isRelevantTo(toList(context1, context));
     }
 
     public AiAssert isRelevantTo(Collection<String> context) {
@@ -58,7 +60,7 @@ public class AiAssert {
     }
 
     public AiAssert isNotRelevantTo(String context1, String... context) {
-        return isNotRelevantTo(Stream.concat(Stream.of(context1), Stream.of(context)).toList());
+        return isNotRelevantTo(toList(context1, context));
     }
 
     public AiAssert isNotRelevantTo(Collection<String> context) {
@@ -78,5 +80,10 @@ public class AiAssert {
 
     private boolean actualIsRelevantTo(String context) {
         return evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context + "'");
+    }
+
+    static List<String> toList(String context1, String... context) {
+        return Stream.concat(Stream.of(context1), Stream.of(context))
+            .collect(Collectors.toList());
     }
 }
