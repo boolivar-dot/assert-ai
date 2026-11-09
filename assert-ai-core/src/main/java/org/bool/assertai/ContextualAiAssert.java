@@ -33,7 +33,7 @@ public class ContextualAiAssert {
     }
 
     public ContextualAiAssert isSupportedByContext() {
-        if (!evaluator.evaluate("Every factual claim in '" + actual + "' is supported by this context: '" + context() + "'")) {
+        if (!actualIsSupportedByContext()) {
             throw new AssertionError("'" + actual + "' is not supported by context '" + context() + "'");
         }
         return this;
@@ -72,6 +72,10 @@ public class ContextualAiAssert {
             throw new AssertionError("'" + actual + "' should be irrelevant response to '" + query + "'");
         }
         return this;
+    }
+
+    private boolean actualIsSupportedByContext() {
+        return evaluator.evaluate("Every factual claim in '" + actual + "' is supported by this context: '" + context() + "'");
     }
 
     private boolean actualIsRelevant() {
