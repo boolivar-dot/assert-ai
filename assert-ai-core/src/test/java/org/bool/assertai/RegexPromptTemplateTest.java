@@ -15,7 +15,7 @@ class RegexPromptTemplateTest {
 
     @Test
     void testRender() {
-        assertThat(promptTemplate.render("{alpha} plus {beta} = {beta}", Map.of("alpha", "zero","beta", "one")))
+        assertThat(promptTemplate.render("{alpha} plus {beta} = {beta}", Map.of("alpha", "zero", "beta", "one")))
             .isEqualTo("zero plus one = one");
         assertThat(promptTemplate.render("{pi} + {alpha} = pi", Map.of("alpha", "0", "pi", "3.14")))
             .isEqualTo("{pi} + 0 = pi");
