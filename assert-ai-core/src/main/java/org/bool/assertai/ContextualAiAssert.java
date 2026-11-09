@@ -34,14 +34,14 @@ public class ContextualAiAssert {
 
     public ContextualAiAssert isRelevant() {
         if (!actualIsRelevant()) {
-            throw new AssertionError("'" + actual + "' is not relevant to '" + String.join("\n", context) + "'");
+            throw new AssertionError("'" + actual + "' is not relevant to '" + context() + "'");
         }
         return this;
     }
 
     public ContextualAiAssert isNotRelevant() {
         if (actualIsRelevant()) {
-            throw new AssertionError("'" + actual + "' should be irrelevant to '" + String.join("\n", context) + "'");
+            throw new AssertionError("'" + actual + "' should be irrelevant to '" + context() + "'");
         }
         return this;
     }
@@ -61,10 +61,14 @@ public class ContextualAiAssert {
     }
 
     private boolean actualIsRelevant() {
-        return evaluator.evaluate("'" + actual + "' statement is relevant to: '" + String.join("\n", context) + "'");
+        return evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context() + "'");
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
-        return evaluator.evaluate(String.join("\n", context) + "\n'" + actual + "' is a relevant response to '" + query + "'");
+        return evaluator.evaluate(context() + "\n'" + actual + "' is a relevant response to '" + query + "'");
+    }
+
+    private String context() {
+        return String.join("\n", context);
     }
 }
