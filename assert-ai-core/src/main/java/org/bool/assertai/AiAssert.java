@@ -36,6 +36,21 @@ public class AiAssert {
         return this;
     }
 
+    public AiAssert isSupportedBy(String context1, String... context) {
+        return isSupportedBy(toList(context1, context));
+    }
+
+    public AiAssert isSupportedBy(Collection<String> context) {
+        return isSupportedBy(String.join("\n", context));
+    }
+
+    public AiAssert isSupportedBy(String context) {
+        if (!evaluator.evaluate("Every factual claim in '" + actual + "' is supported by this context: '" + context + "'")) {
+            throw new AssertionError("'" + actual + "' is not supported by context '" + context + "'");
+        }
+        return this;
+    }
+
     public AiAssert isRelevantResponseTo(String query) {
         if (!actualIsRelevantResponseTo(query)) {
             throw new AssertionError("'" + actual + "' is not a relevant response to '" + query + "'");
