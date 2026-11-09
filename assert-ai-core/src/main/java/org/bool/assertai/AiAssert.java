@@ -30,7 +30,7 @@ public class AiAssert {
     }
 
     public AiAssert isSemanticallyEquivalentTo(String expected) {
-        if (!evaluator.evaluate("'" + actual + "' is semantically equivalent to '" + expected + "'")) {
+        if (!actualIsSemanticallyEquivalentTo(expected)) {
             throw new AssertionError("'" + actual + "' is not semantically equivalent to '" + expected + "'");
         }
         return this;
@@ -45,7 +45,7 @@ public class AiAssert {
     }
 
     public AiAssert isSupportedBy(String context) {
-        if (!evaluator.evaluate("Every factual claim in '" + actual + "' is supported by this context: '" + context + "'")) {
+        if (!actualIsSupportedBy(context)) {
             throw new AssertionError("'" + actual + "' is not supported by context '" + context + "'");
         }
         return this;
@@ -93,6 +93,14 @@ public class AiAssert {
             throw new AssertionError("'" + actual + "' should be irrelevant to '" + context + "'");
         }
         return this;
+    }
+
+    private boolean actualIsSemanticallyEquivalentTo(String expected) {
+        return evaluator.evaluate("'" + actual + "' is semantically equivalent to '" + expected + "'");
+    }
+
+    private boolean actualIsSupportedBy(String context) {
+        return evaluator.evaluate("Every factual claim in '" + actual + "' is supported by this context: '" + context + "'");
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
