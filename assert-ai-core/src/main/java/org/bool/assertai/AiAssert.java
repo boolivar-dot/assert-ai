@@ -29,6 +29,13 @@ public class AiAssert {
         return new ContextualAiAssert(actual, context, evaluator);
     }
 
+    public AiAssert isSemanticallyEquivalentTo(String expected) {
+        if (!evaluator.evaluate("'" + actual + "' is semantically equivalent to '" + expected + "'")) {
+            throw new AssertionError("'" + actual + "' is not semantically equivalent to '" + expected + "'");
+        }
+        return this;
+    }
+
     public AiAssert isRelevantResponseTo(String query) {
         if (!actualIsRelevantResponseTo(query)) {
             throw new AssertionError("'" + actual + "' is not a relevant response to '" + query + "'");
