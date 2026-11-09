@@ -65,6 +65,7 @@ repositories {
 val libs = the<VersionCatalogsExtension>().named("libs")
 
 dependencies {
+    testImplementation(platform(libs.findLibrary("mockito.bom").get()))
     testImplementation(libs.findBundle("testing").get())
     testRuntimeOnly(libs.findBundle("testing.runtime").get())
 }
