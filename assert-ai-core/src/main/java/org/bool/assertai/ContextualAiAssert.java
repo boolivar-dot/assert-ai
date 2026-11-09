@@ -53,6 +53,13 @@ public class ContextualAiAssert {
         return this;
     }
 
+    public ContextualAiAssert answers(String query) {
+        if (!evaluator.evaluate(context() + "\n'" + actual + "' answers the question '" + query + "'")) {
+            throw new AssertionError("'" + actual + "' does not answer '" + query + "'");
+        }
+        return this;
+    }
+
     public ContextualAiAssert isRelevantResponseTo(String query) {
         if (!actualIsRelevantResponseTo(query)) {
             throw new AssertionError("'" + actual + "' is not a relevant response to '" + query + "'");
