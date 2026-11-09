@@ -17,10 +17,16 @@ public class ContextualAiAssert {
     }
 
     public ContextualAiAssert isRelevant() {
+        if (!actualIsRelevant()) {
+            throw new AssertionError("'" + actual + "' is not relevant to '" + String.join("\n", context) + "'");
+        }
         return this;
     }
 
     public ContextualAiAssert isNotRelevant() {
+        if (actualIsRelevant()) {
+            throw new AssertionError("'" + actual + "' should be irrelevant to '" + String.join("\n", context) + "'");
+        }
         return this;
     }
 
@@ -36,6 +42,10 @@ public class ContextualAiAssert {
             throw new AssertionError("'" + actual + "' should be irrelevant response to '" + query + "'");
         }
         return this;
+    }
+
+    private boolean actualIsRelevant() {
+        return evaluator.evaluate("'" + actual + "' statement is relevant to: '" + String.join("\n", context) + "'");
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
