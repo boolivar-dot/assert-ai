@@ -1,5 +1,8 @@
 package org.bool.assertai;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 public class ContextualAiAssert {
@@ -13,7 +16,20 @@ public class ContextualAiAssert {
     public ContextualAiAssert(String actual, List<String> context, AiAssertionEvaluator evaluator) {
         this.actual = actual;
         this.evaluator = evaluator;
-        this.context = context;
+        this.context = new ArrayList<>(context);
+    }
+
+    public ContextualAiAssert withContext(String context) {
+        return withContext(Collections.singletonList(context));
+    }
+
+    public ContextualAiAssert withContext(String context1, String... context) {
+        return withContext(AiAssert.toList(context1, context));
+    }
+
+    public ContextualAiAssert withContext(Collection<String> context) {
+        this.context.addAll(context);
+        return this;
     }
 
     public ContextualAiAssert isRelevant() {

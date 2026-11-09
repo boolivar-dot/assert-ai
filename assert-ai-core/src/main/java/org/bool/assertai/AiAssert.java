@@ -1,6 +1,5 @@
 package org.bool.assertai;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -27,7 +26,7 @@ public class AiAssert {
     }
 
     public ContextualAiAssert withContext(List<String> context) {
-        return new ContextualAiAssert(actual, new ArrayList<>(context), evaluator);
+        return new ContextualAiAssert(actual, context, evaluator);
     }
 
     public AiAssert isRelevantResponseTo(String query) {

@@ -1,6 +1,5 @@
 package org.bool.assertai;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ContextualAiAssertions {
@@ -15,6 +14,6 @@ public class ContextualAiAssertions {
     }
 
     public ContextualAiAssert assertAiThat(String actual) {
-        return new ContextualAiAssert(actual, new ArrayList<>(context), evaluator);
+        return new ContextualAiAssert(actual, context, evaluator);
     }
 }
