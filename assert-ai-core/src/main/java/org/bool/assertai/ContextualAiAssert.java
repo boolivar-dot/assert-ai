@@ -3,7 +3,9 @@ package org.bool.assertai;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ContextualAiAssert {
 
@@ -11,11 +13,11 @@ public class ContextualAiAssert {
 
     private final List<String> context;
 
-    private final AiAssertionEvaluator evaluator;
+    private final PromptTemplateEvaluator templateEvaluator;
 
     public ContextualAiAssert(String actual, List<String> context, AiAssertionEvaluator evaluator) {
         this.actual = actual;
-        this.evaluator = evaluator;
+        this.templateEvaluator = new PromptTemplateEvaluator(PromptTemplate.DEFAULT, evaluator);
         this.context = new ArrayList<>(context);
     }
 
@@ -54,7 +56,7 @@ public class ContextualAiAssert {
     }
 
     public ContextualAiAssert answers(String query) {
-        if (!evaluator.evaluate(context() + "\n'" + actual + "' answers the question '" + query + "'")) {
+        if (!evaluate("contextual-answers.tpl", query)) {
             throw new AssertionError("'" + actual + "' does not answer '" + query + "'");
         }
         return this;
@@ -75,15 +77,23 @@ public class ContextualAiAssert {
     }
 
     private boolean actualIsSupportedByContext() {
-        return evaluator.evaluate("Every factual claim in '" + actual + "' is supported by this context: '" + context() + "'");
+        return evaluate("supported-by.tpl", null);
     }
 
     private boolean actualIsRelevant() {
-        return evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context() + "'");
+        return evaluate("relevant-to.tpl", null);
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
-        return evaluator.evaluate(context() + "\n'" + actual + "' is a relevant response to '" + query + "'");
+        return evaluate("contextual-relevant-response-to.tpl", query);
+    }
+
+    private boolean evaluate(String template, String query) {
+        Map<String, String> values = new HashMap<>();
+        values.put("actual", actual);
+        values.put("context", context());
+        values.put("query", query);
+        return templateEvaluator.evaluate(template, values);
     }
 
     private String context() {
