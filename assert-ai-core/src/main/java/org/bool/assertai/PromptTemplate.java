@@ -4,7 +4,7 @@ import java.util.Map;
 
 public interface PromptTemplate {
 
-    PromptTemplate DEFAULT = new RegexPromptTemplate();
+    PromptTemplate DEFAULT = new SimplePromptTemplate();
 
     String render(String template, Map<String, String> values);
 }

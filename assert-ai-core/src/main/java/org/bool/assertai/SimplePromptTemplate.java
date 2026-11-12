@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class RegexPromptTemplate implements PromptTemplate {
+public class SimplePromptTemplate implements PromptTemplate {
 
     private static final Pattern PATTERN = Pattern.compile("\\{(\\w+)}");
 

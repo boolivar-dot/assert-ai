@@ -9,9 +9,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-class RegexPromptTemplateTest {
+class SimplePromptTemplateTest {
 
-    private final RegexPromptTemplate promptTemplate = new RegexPromptTemplate();
+    private final SimplePromptTemplate promptTemplate = new SimplePromptTemplate();
 
     @Test
     void testRender() {
