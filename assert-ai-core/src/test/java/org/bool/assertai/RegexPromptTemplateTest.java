@@ -11,24 +11,14 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 class RegexPromptTemplateTest {
 
-    private final RegexPromptTemplate promptTemplate = RegexPromptTemplate.forPlaceholders("alpha", "beta");
+    private final RegexPromptTemplate promptTemplate = new RegexPromptTemplate();
 
     @Test
     void testRender() {
-        assertThat(promptTemplate.render("{alpha} plus {beta} = {beta}", Map.of("alpha", "zero", "beta", "one")))
-            .isEqualTo("zero plus one = one");
-        assertThat(promptTemplate.render("{pi} + {alpha} = pi", Map.of("alpha", "0", "pi", "3.14")))
-            .isEqualTo("{pi} + 0 = pi");
-        assertThat(promptTemplate.render("{beta} same as {alpha}", Map.of("alpha", "$1", "beta", "3\\3")))
-            .isEqualTo("3\\3 same as $1");
-    }
-
-    @ValueSource(strings = {"alpha", "beta"})
-    @ParameterizedTest
-    void testSinglePlaceholder(String name) {
-        var values = Map.of(name, "ok");
-        assertThat(promptTemplate.render("{" + name + "}", values))
-            .isEqualTo("ok");
+        assertThat(promptTemplate.render("{pi} + {zero} + {pi} = 2 * pi", Map.of("zero", "0", "pi", "3.14")))
+            .isEqualTo("3.14 + 0 + 3.14 = 2 * pi");
+        assertThat(promptTemplate.render("{left} { same as } {right}", Map.of("left", "3\\3", "right", "$1")))
+            .isEqualTo("3\\3 { same as } $1");
     }
 
     @ValueSource(strings = {"alpha", "beta"})

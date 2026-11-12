@@ -3,33 +3,14 @@ package org.bool.assertai;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class RegexPromptTemplate implements PromptTemplate {
 
-    private final Pattern pattern;
-
-    public static RegexPromptTemplate forPlaceholders(String... placeholders) {
-        if (placeholders.length == 0) {
-            throw new IllegalArgumentException("Empty placeholders list");
-        }
-        return new RegexPromptTemplate(Stream.of(placeholders)
-            .peek(RegexPromptTemplate::validPlaceholder)
-            .collect(Collectors.joining("|", "\\{(", ")}")));
-    }
-
-    RegexPromptTemplate(String pattern) {
-        this(Pattern.compile(pattern));
-    }
-
-    RegexPromptTemplate(Pattern pattern) {
-        this.pattern = pattern;
-    }
+    private static final Pattern PATTERN = Pattern.compile("\\{(\\w+)}");
 
     @Override
     public String render(String template, Map<String, String> values) {
-        Matcher matcher = pattern.matcher(template);
+        Matcher matcher = PATTERN.matcher(template);
         StringBuffer sb = new StringBuffer();
         while (matcher.find()) {
             String name = matcher.group(1);
@@ -41,11 +22,5 @@ public class RegexPromptTemplate implements PromptTemplate {
         }
         matcher.appendTail(sb);
         return sb.toString();
-    }
-
-    static void validPlaceholder(String placeholder) {
-        if (!placeholder.matches("\\w+")) {
-            throw new IllegalArgumentException("Invalid placeholder: " + placeholder);
-        }
     }
 }
