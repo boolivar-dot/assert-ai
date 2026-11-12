@@ -2,7 +2,9 @@ package org.bool.assertai;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -12,9 +14,12 @@ public class AiAssert {
 
     private final AiAssertionEvaluator evaluator;
 
+    private final PromptTemplateEvaluator templateEvaluator;
+
     AiAssert(String actual, AiAssertionEvaluator evaluator) {
         this.actual = actual;
         this.evaluator = evaluator;
+        this.templateEvaluator = new PromptTemplateEvaluator(PromptTemplate.DEFAULT, evaluator);
     }
 
     public ContextualAiAssert withContext(String context) {
@@ -96,19 +101,26 @@ public class AiAssert {
     }
 
     private boolean actualIsSemanticallyEquivalentTo(String expected) {
-        return evaluator.evaluate("'" + actual + "' is semantically equivalent to '" + expected + "'");
+        return evaluate("semantically-equivalent-to.tpl", "expected", expected);
     }
 
     private boolean actualIsSupportedBy(String context) {
-        return evaluator.evaluate("Every factual claim in '" + actual + "' is supported by this context: '" + context + "'");
+        return evaluate("supported-by.tpl", "context", context);
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
-        return evaluator.evaluate("'" + actual + "' is a relevant response to: '" + query + "'");
+        return evaluate("relevant-response-to.tpl", "query", query);
     }
 
     private boolean actualIsRelevantTo(String context) {
-        return evaluator.evaluate("'" + actual + "' statement is relevant to: '" + context + "'");
+        return evaluate("relevant-to.tpl", "context", context);
+    }
+
+    private boolean evaluate(String template, String name, String value) {
+        Map<String, String> values = new HashMap<>();
+        values.put("actual", actual);
+        values.put(name, value);
+        return templateEvaluator.evaluate(template, values);
     }
 
     static List<String> toList(String context1, String... context) {
