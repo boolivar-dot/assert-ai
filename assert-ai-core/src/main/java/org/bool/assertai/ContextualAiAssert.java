@@ -15,9 +15,9 @@ public class ContextualAiAssert {
 
     private final PromptTemplateEvaluator templateEvaluator;
 
-    public ContextualAiAssert(String actual, List<String> context, AiAssertionEvaluator evaluator) {
+    public ContextualAiAssert(String actual, List<String> context, PromptTemplateEvaluator templateEvaluator) {
         this.actual = actual;
-        this.templateEvaluator = new PromptTemplateEvaluator(PromptTemplate.DEFAULT, evaluator);
+        this.templateEvaluator = templateEvaluator;
         this.context = new ArrayList<>(context);
     }
 

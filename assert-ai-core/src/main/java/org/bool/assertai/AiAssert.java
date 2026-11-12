@@ -12,14 +12,11 @@ public class AiAssert {
 
     private final String actual;
 
-    private final AiAssertionEvaluator evaluator;
-
     private final PromptTemplateEvaluator templateEvaluator;
 
-    AiAssert(String actual, AiAssertionEvaluator evaluator) {
+    AiAssert(String actual, PromptTemplateEvaluator templateEvaluator) {
         this.actual = actual;
-        this.evaluator = evaluator;
-        this.templateEvaluator = new PromptTemplateEvaluator(PromptTemplate.DEFAULT, evaluator);
+        this.templateEvaluator = templateEvaluator;
     }
 
     public ContextualAiAssert withContext(String context) {
@@ -31,7 +28,7 @@ public class AiAssert {
     }
 
     public ContextualAiAssert withContext(List<String> context) {
-        return new ContextualAiAssert(actual, context, evaluator);
+        return new ContextualAiAssert(actual, context, templateEvaluator);
     }
 
     public AiAssert isSemanticallyEquivalentTo(String expected) {

@@ -4,16 +4,16 @@ import java.util.List;
 
 public class ContextualAiAssertions {
 
-    private final AiAssertionEvaluator evaluator;
+    private final PromptTemplateEvaluator templateEvaluator;
 
     private final List<String> context;
 
-    ContextualAiAssertions(AiAssertionEvaluator evaluator, List<String> context) {
-        this.evaluator = evaluator;
+    ContextualAiAssertions(PromptTemplateEvaluator templateEvaluator, List<String> context) {
+        this.templateEvaluator = templateEvaluator;
         this.context = context;
     }
 
     public ContextualAiAssert assertAiThat(String actual) {
-        return new ContextualAiAssert(actual, context, evaluator);
+        return new ContextualAiAssert(actual, context, templateEvaluator);
     }
 }
