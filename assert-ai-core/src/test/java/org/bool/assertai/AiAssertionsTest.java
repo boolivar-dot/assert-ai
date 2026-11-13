@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.bool.assertai.AiAssertions.assertAiThat;
 
-class AiAssertionsTest {
+class AiAssertionsTest extends OllamaContainerTest {
 
     static {
         System.setProperty("openai.baseUrl", "http://localhost:11434/v1");
