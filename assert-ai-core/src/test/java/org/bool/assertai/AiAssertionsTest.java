@@ -6,11 +6,6 @@ import static org.bool.assertai.AiAssertions.assertAiThat;
 
 class AiAssertionsTest extends OllamaContainerTest {
 
-    static {
-        System.setProperty("openai.baseUrl", "http://localhost:11434/v1");
-        System.setProperty("openai.apiKey", "...");
-    }
-
     @Test
     void test42Assertions() {
         assertAiThat("42")
