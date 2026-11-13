@@ -12,6 +12,7 @@ nullaway-plugin = "3.1.0"
 openai-java = "4.99.0"
 pmd = "7.27.0"
 spotbugs-plugin = "6.0.22"
+testcontainers = "2.0.5"
 
 [plugins]
 errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }
@@ -33,8 +34,10 @@ mockito-junit = { module = "org.mockito:mockito-junit-jupiter" }
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 openai-java = { module = "com.openai:openai-java", version.ref = "openai-java" }
 pmd = { module = "net.sourceforge.pmd:pmd-java", version.ref = "pmd" }
+testcontainers-ollama = { module = "org.testcontainers:testcontainers-ollama", version.ref = "testcontainers" }
 
 [bundles]
 errorprone = ["errorprone-core", "nullaway"]
 testing = ["assertj", "junit-jupiter", "mockito-core", "mockito-junit"]
+testcontainers = ["testcontainers-ollama"]
 testing-runtime = ["junit-platformLauncher"]
