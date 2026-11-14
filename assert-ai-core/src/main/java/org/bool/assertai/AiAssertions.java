@@ -2,25 +2,26 @@ package org.bool.assertai;
 
 import java.util.List;
 
-import static org.bool.assertai.AiAssert.toList;
-
 public class AiAssertions {
 
-    private static final PromptTemplateEvaluator templateEvaluator =
-        new PromptTemplateEvaluator(PromptTemplate.DEFAULT, new OpenAiAssertionEvaluator());
+    private static final AiAssertionFactory assertionFactory = withConfig(AssertAiConfig.SYSTEM);
 
     private AiAssertions() {
     }
 
+    public static AiAssertionFactory withConfig(AssertAiConfig config) {
+        return new AiAssertionFactory(new PromptTemplateEvaluator(PromptTemplate.DEFAULT, new OpenAiAssertionEvaluator(config)));
+    }
+
     public static ContextualAiAssertions givenContext(String context1, String... context) {
-        return new ContextualAiAssertions(templateEvaluator, toList(context1, context));
+        return assertionFactory.givenContext(context1, context);
     }
 
     public static ContextualAiAssertions givenContext(List<String> context) {
-        return new ContextualAiAssertions(templateEvaluator, context);
+        return assertionFactory.givenContext(context);
     }
 
     public static AiAssert assertAiThat(String actual) {
-        return new AiAssert(actual, templateEvaluator);
+        return assertionFactory.assertAiThat(actual);
     }
 }
