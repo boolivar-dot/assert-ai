@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OpenAiAssertionEvaluatorTest extends OllamaContainerTest {
 
-    private final OpenAiAssertionEvaluator evaluator = new OpenAiAssertionEvaluator();
+    private final OpenAiAssertionEvaluator evaluator = new OpenAiAssertionEvaluator(TESTCONTAINERS_CONFIG);
 
     @Test
     void testQuestionEvaluation() {

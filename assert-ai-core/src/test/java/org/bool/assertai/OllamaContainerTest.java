@@ -10,10 +10,10 @@ import java.io.UncheckedIOException;
 
 abstract class OllamaContainerTest {
 
+    static final String MODEL = AssertAiConfig.SYSTEM.getModel();
+
     static final OllamaContainer OLLAMA = new OllamaContainer(
         DockerImageName.parse("alpine/ollama").asCompatibleSubstituteFor("ollama/ollama"));
-
-    static final String MODEL = "bespoke-minicheck";
 
     static {
         try {
@@ -22,8 +22,6 @@ abstract class OllamaContainerTest {
             if (result.getExitCode() != 0) {
                 throw new IllegalStateException("Could not pull model " + MODEL + ": " + result.getStderr());
             }
-            System.setProperty("assert-ai.url", OLLAMA.getEndpoint() + "/v1");
-            System.setProperty("assert-ai.model", MODEL);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } catch (InterruptedException ie) {
@@ -31,4 +29,7 @@ abstract class OllamaContainerTest {
             throw new UncheckedInterruptedException(ie);
         }
     }
+
+    static final AssertAiConfig TESTCONTAINERS_CONFIG = AssertAiConfig.SYSTEM.configure()
+        .url(OLLAMA.getEndpoint() + "/v1").build();
 }
