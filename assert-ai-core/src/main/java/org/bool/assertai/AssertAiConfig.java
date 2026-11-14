@@ -19,10 +19,18 @@ public class AssertAiConfig {
 
     private final String apiKey;
 
-    public AssertAiConfig(String model, String url, String apiKey) {
+    AssertAiConfig(String model, String url, String apiKey) {
         this.model = model;
         this.url = url;
         this.apiKey = apiKey;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public Builder configure() {
+        return builder().model(model).url(url).apiKey(apiKey);
     }
 
     public String getModel() {
@@ -73,5 +81,36 @@ public class AssertAiConfig {
             value = System.getenv("ASSERT_AI_" + key.toUpperCase(Locale.ROOT));
         }
         return value == null ? properties.getProperty(key, fallback) : value;
+    }
+
+    public static class Builder {
+
+        private String model;
+
+        private String url;
+
+        private String apiKey;
+
+        Builder() {
+        }
+
+        public Builder model(String model) {
+            this.model = model;
+            return this;
+        }
+
+        public Builder url(String url) {
+            this.url = url;
+            return this;
+        }
+
+        public Builder apiKey(String apiKey) {
+            this.apiKey = apiKey;
+            return this;
+        }
+
+        public AssertAiConfig build() {
+            return new AssertAiConfig(model, url, apiKey);
+        }
     }
 }
