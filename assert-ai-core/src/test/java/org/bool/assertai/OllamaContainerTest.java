@@ -1,17 +1,17 @@
 package org.bool.assertai;
 
-import com.openai.client.OpenAIClient;
-import com.openai.client.okhttp.OpenAIOkHttpClient;
 import org.apache.commons.lang3.exception.UncheckedInterruptedException;
 import org.testcontainers.containers.Container;
 import org.testcontainers.ollama.OllamaContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
 abstract class OllamaContainerTest {
 
-    static final OllamaContainer OLLAMA = new OllamaContainer("alpine/ollama");
+    static final OllamaContainer OLLAMA = new OllamaContainer(
+        DockerImageName.parse("alpine/ollama").asCompatibleSubstituteFor("ollama/ollama"));
 
     static final String MODEL = "bespoke-minicheck";
 
