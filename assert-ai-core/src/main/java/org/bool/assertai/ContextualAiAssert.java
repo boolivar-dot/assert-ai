@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@SuppressWarnings({"PMD.TooManyMethods", "PMD.LinguisticNaming"})
 public class ContextualAiAssert {
 
     private final String actual;

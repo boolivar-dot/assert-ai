@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@SuppressWarnings({"PMD.TooManyMethods", "PMD.LinguisticNaming"})
 public class AiAssert {
 
     private final String actual;
