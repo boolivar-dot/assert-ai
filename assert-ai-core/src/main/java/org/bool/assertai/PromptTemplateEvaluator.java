@@ -31,8 +31,9 @@ public class PromptTemplateEvaluator {
             if (input == null) {
                 throw new IllegalArgumentException("Template not found: " + name);
             }
-            return new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8)).lines()
-                .collect(Collectors.joining("\n"));
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+                return reader.lines().collect(Collectors.joining("\n"));
+            }
         } catch (IOException e) {
             throw new UncheckedIOException("Could not read prompt template: " + name, e);
         }
