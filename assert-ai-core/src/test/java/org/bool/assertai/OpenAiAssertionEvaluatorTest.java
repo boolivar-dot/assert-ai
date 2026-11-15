@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class OpenAiAssertionEvaluatorTest extends OllamaContainerTest {
+class OpenAiAssertionEvaluatorTest implements OllamaContainerTest {
 
     private final OpenAiAssertionEvaluator evaluator = new OpenAiAssertionEvaluator(TESTCONTAINERS_CONFIG);
 

@@ -8,20 +8,23 @@ import org.testcontainers.utility.DockerImageName;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-abstract class OllamaContainerTest {
+interface OllamaContainerTest {
 
-    static final String MODEL = AssertAiConfig.SYSTEM.getModel();
+    String MODEL = AssertAiConfig.SYSTEM.getModel();
 
-    static final OllamaContainer OLLAMA = new OllamaContainer(
+    OllamaContainer OLLAMA = new OllamaContainer(
         DockerImageName.parse("alpine/ollama").asCompatibleSubstituteFor("ollama/ollama"));
 
-    static {
+    AssertAiConfig TESTCONTAINERS_CONFIG = start(OLLAMA, MODEL);
+
+    static AssertAiConfig start(OllamaContainer ollama, String model) {
         try {
-            OLLAMA.start();
-            Container.ExecResult result = OLLAMA.execInContainer("ollama", "pull", MODEL);
+            ollama.start();
+            Container.ExecResult result = ollama.execInContainer("ollama", "pull", model);
             if (result.getExitCode() != 0) {
-                throw new IllegalStateException("Could not pull model " + MODEL + ": " + result.getStderr());
+                throw new IllegalStateException("Could not pull model " + model + ": " + result.getStderr());
             }
+            return AssertAiConfig.SYSTEM.configure().url(ollama.getEndpoint() + "/v1").build();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } catch (InterruptedException ie) {
@@ -29,7 +32,4 @@ abstract class OllamaContainerTest {
             throw new UncheckedInterruptedException(ie);
         }
     }
-
-    static final AssertAiConfig TESTCONTAINERS_CONFIG = AssertAiConfig.SYSTEM.configure()
-        .url(OLLAMA.getEndpoint() + "/v1").build();
 }

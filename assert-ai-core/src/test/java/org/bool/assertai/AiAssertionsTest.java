@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.bool.assertai.AiAssertions.withConfig;
 
-class AiAssertionsTest extends OllamaContainerTest {
+class AiAssertionsTest implements OllamaContainerTest {
 
     @Test
     void test42Assertions() {
