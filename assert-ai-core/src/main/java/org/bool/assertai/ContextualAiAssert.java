@@ -92,12 +92,8 @@ public class ContextualAiAssert {
     private boolean evaluate(String template, String query) {
         Map<String, String> values = new HashMap<>();
         values.put("actual", actual);
-        values.put("context", context());
+        values.put("context", String.join("\n", context));
         values.put("query", query);
         return templateEvaluator.evaluate(template, values);
-    }
-
-    private String context() {
-        return String.join("\n", context);
     }
 }
