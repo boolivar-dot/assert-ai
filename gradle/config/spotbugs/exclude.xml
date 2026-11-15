@@ -1,0 +1,11 @@
+<FindBugsFilter>
+    <!-- False positive: throwing operations run in this(...) arguments before Object initialization. -->
+    <Match>
+        <Class name="org.bool.assertai.OpenAiAssertionEvaluator"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+        <Or>
+            <Method name="&lt;init&gt;" params="org.bool.assertai.AssertAiConfig" returns="void"/>
+            <Method name="&lt;init&gt;" params="java.lang.String" returns="void"/>
+        </Or>
+    </Match>
+</FindBugsFilter>
