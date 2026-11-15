@@ -2,7 +2,7 @@ package org.bool.assertai;
 
 import java.util.List;
 
-public class AiAssertions {
+public final class AiAssertions {
 
     private static final AiAssertionFactory assertionFactory = withConfig(AssertAiConfig.SYSTEM);
 
