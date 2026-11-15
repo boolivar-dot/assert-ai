@@ -4,11 +4,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.bool.assertai.AiAssertions.withConfig;
 
-class AiAssertionsTest implements OllamaContainerTest {
+class AiAssertionsTest extends LlmIntegration {
 
     @Test
     void test42Assertions() {
-        withConfig(TESTCONTAINERS_CONFIG)
+        withConfig(TEST_CONFIG)
             .assertAiThat("42")
             .isRelevantResponseTo("The Answer to the Ultimate Question of Life, the Universe, and Everything")
             .isRelevantResponseTo("6*7")
@@ -18,7 +18,7 @@ class AiAssertionsTest implements OllamaContainerTest {
 
     @Test
     void testJavaAssertions() {
-        withConfig(TESTCONTAINERS_CONFIG)
+        withConfig(TEST_CONFIG)
             .assertAiThat("Java")
             .isNotRelevantResponseTo("Who lives in a pineapple under the sea?")
             .isRelevantResponseTo("The most popular programming language for the enterprise")
