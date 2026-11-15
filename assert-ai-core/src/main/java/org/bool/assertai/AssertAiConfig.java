@@ -49,7 +49,7 @@ public class AssertAiConfig {
         Properties properties = new Properties();
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
         if (loader == null) {
-            loader = AssertAiConfig.class.getClassLoader();
+            loader = AssertAiConfig.class.getClassLoader(); // NOPMD UseContextClassLoader - classloader fallback
         }
         try (InputStream input = loader.getResourceAsStream("assert-ai.properties")) {
             if (input != null) {
@@ -83,6 +83,7 @@ public class AssertAiConfig {
         return value == null ? properties.getProperty(key, fallback) : value;
     }
 
+    @SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
     public static class Builder {
 
         private String model;
