@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
-import java.util.stream.Collectors;
 
 public class AssertAiConfig {
 
@@ -69,7 +68,7 @@ public class AssertAiConfig {
         if (apiKey == null) {
             List<String> random = Arrays.asList("r", "a", "n", "d", "o", "m");
             Collections.shuffle(random);
-            apiKey = random.stream().collect(Collectors.joining());
+            apiKey = String.join("", random);
         }
 
         return new AssertAiConfig(model, url, apiKey);
