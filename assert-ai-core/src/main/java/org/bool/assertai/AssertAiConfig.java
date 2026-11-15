@@ -2,6 +2,7 @@ package org.bool.assertai;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -55,7 +56,7 @@ public class AssertAiConfig {
                 properties.load(input);
             }
         } catch (IOException e) {
-            System.err.println("Error loading assert-ai.properties: " + e.getMessage());
+            throw new UncheckedIOException("Error loading assert-ai.properties", e);
         }
 
         if (properties.containsKey("apiKey")) {
