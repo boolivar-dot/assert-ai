@@ -37,21 +37,21 @@ public class ContextualAiAssert {
 
     public ContextualAiAssert isSupportedByContext() {
         if (!actualIsSupportedByContext()) {
-            throw new AssertionError("'" + actual + "' is not supported by context '" + context() + "'");
+            throw new AssertionError("'" + actual + "' is not supported by context '" + joinedContext() + "'");
         }
         return this;
     }
 
     public ContextualAiAssert isRelevant() {
         if (!actualIsRelevant()) {
-            throw new AssertionError("'" + actual + "' is not relevant to '" + context() + "'");
+            throw new AssertionError("'" + actual + "' is not relevant to '" + joinedContext() + "'");
         }
         return this;
     }
 
     public ContextualAiAssert isNotRelevant() {
         if (actualIsRelevant()) {
-            throw new AssertionError("'" + actual + "' should be irrelevant to '" + context() + "'");
+            throw new AssertionError("'" + actual + "' should be irrelevant to '" + joinedContext() + "'");
         }
         return this;
     }
@@ -92,8 +92,12 @@ public class ContextualAiAssert {
     private boolean evaluate(String template, String query) {
         Map<String, String> values = new HashMap<>();
         values.put("actual", actual);
-        values.put("context", String.join("\n", context));
+        values.put("context", joinedContext());
         values.put("query", query);
         return templateEvaluator.evaluate(template, values);
+    }
+
+    private String joinedContext() {
+        return String.join("\n", context);
     }
 }
