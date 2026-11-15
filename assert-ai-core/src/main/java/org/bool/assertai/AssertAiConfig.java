@@ -59,28 +59,28 @@ public class AssertAiConfig {
             throw new UncheckedIOException("Error loading assert-ai.properties", e);
         }
 
-        if (properties.containsKey("apiKey")) {
+        if (!properties.getProperty("apiKey", "").isEmpty()) {
             throw new IllegalArgumentException("[!] Security Alert: apiKey stored in assert-ai.properties!");
         }
 
-        String model = resolve("model", properties, "bespoke-minicheck");
-        String url = resolve("url", properties, "http://localhost:11434/v1");
-        String apiKey = resolve("apiKey", properties, null);
+        String model = resolve("model", properties);
+        String url = resolve("url", properties);
+        String apiKey = resolve("apiKey", properties);
         if (apiKey == null) {
-            List<String> random = Arrays.asList("r", "a", "n", "d", "o", "m");
-            Collections.shuffle(random);
-            apiKey = String.join("", random);
+            List<String> letters = Arrays.asList("p", "a", "s", "s", "w", "o", "r", "d");
+            Collections.shuffle(letters);
+            apiKey = String.join("", letters);
         }
 
         return new AssertAiConfig(model, url, apiKey);
     }
 
-    private static String resolve(String key, Properties properties, String fallback) {
+    private static String resolve(String key, Properties properties) {
         String value = System.getProperties().getProperty("assert-ai." + key);
         if (value == null) {
             value = System.getenv("ASSERT_AI_" + key.toUpperCase(Locale.ROOT));
         }
-        return value == null ? properties.getProperty(key, fallback) : value;
+        return value == null ? properties.getProperty(key) : value;
     }
 
     @SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")

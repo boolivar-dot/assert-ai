@@ -1,22 +1,19 @@
 package org.bool.assertai;
 
-import org.apache.commons.lang3.exception.UncheckedInterruptedException;
-import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.Container;
 import org.testcontainers.ollama.OllamaContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 
 class LlmIntegration {
 
-    static final AssertAiConfig TEST_CONFIG = DockerClientFactory.instance().isDockerAvailable()
+    static final AssertAiConfig TEST_CONFIG = AssertAiConfig.SYSTEM.getUrl() == null
         ? OllamaTestcontainers.CONFIG : AssertAiConfig.SYSTEM;
 
     static class OllamaTestcontainers {
 
-        static final String MODEL = AssertAiConfig.SYSTEM.getModel();
+        static final String MODEL = "bespoke-minicheck";
 
         static final OllamaContainer OLLAMA = new OllamaContainer(
             DockerImageName.parse("alpine/ollama").asCompatibleSubstituteFor("ollama/ollama"));
@@ -30,13 +27,14 @@ class LlmIntegration {
                 if (result.getExitCode() != 0) {
                     throw new IllegalStateException("Could not pull model " + MODEL + ": " + result.getStderr());
                 }
-                CONFIG = AssertAiConfig.SYSTEM.configure().url(OLLAMA.getEndpoint() + "/v1").build();
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-                throw new UncheckedInterruptedException(ie);
+                CONFIG = AssertAiConfig.SYSTEM.configure().model(MODEL).url(OLLAMA.getEndpoint() + "/v1").build();
+            } catch (IOException | InterruptedException e) {
+                throw unchecked(e);
             }
+        }
+
+        private static <T extends Exception> T unchecked(Exception e) throws T {
+            return (T) e;
         }
     }
 }

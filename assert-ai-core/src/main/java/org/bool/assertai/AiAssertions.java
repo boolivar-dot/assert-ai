@@ -4,8 +4,6 @@ import java.util.List;
 
 public final class AiAssertions {
 
-    private static final AiAssertionFactory assertionFactory = withConfig(AssertAiConfig.SYSTEM);
-
     private AiAssertions() {
     }
 
@@ -14,14 +12,32 @@ public final class AiAssertions {
     }
 
     public static ContextualAiAssertions givenContext(String context1, String... context) {
-        return assertionFactory.givenContext(context1, context);
+        return SystemFactory.INSTANCE.givenContext(context1, context);
     }
 
     public static ContextualAiAssertions givenContext(List<String> context) {
-        return assertionFactory.givenContext(context);
+        return SystemFactory.INSTANCE.givenContext(context);
     }
 
     public static AiAssert assertAiThat(String actual) {
-        return assertionFactory.assertAiThat(actual);
+        return SystemFactory.INSTANCE.assertAiThat(actual);
+    }
+
+    private static final class SystemFactory {
+
+        private static final AiAssertionFactory INSTANCE;
+
+        static {
+            AssertAiConfig config = AssertAiConfig.SYSTEM;
+            if (config.getModel() == null || config.getUrl() == null) {
+                throw new IllegalStateException("assert-ai requires a model and URL. "
+                    + "Set system properties assert-ai.model and assert-ai.url, "
+                    + "environment variables ASSERT_AI_MODEL and ASSERT_AI_URL, "
+                    + "or model and url in classpath assert-ai.properties. "
+                    + "For authenticated endpoints, set assert-ai.apiKey or ASSERT_AI_APIKEY. "
+                    + "Alternatively, use AiAssertions.withConfig(AssertAiConfig.builder().model(...).url(...).build()).");
+            }
+            INSTANCE = withConfig(config);
+        }
     }
 }
