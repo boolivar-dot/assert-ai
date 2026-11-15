@@ -31,8 +31,12 @@ public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
     }
 
     public OpenAiAssertionEvaluator(String model, OpenAIClient client) {
-        this.client = requireNonNull(client, "OpenAIClient");
-        this.model = requireNonNull(model, "model").trim();
+        this(requireNonNull(client, "OpenAIClient"), requireNonNull(model, "model").trim());
+    }
+
+    private OpenAiAssertionEvaluator(OpenAIClient client, String model) {
+        this.client = client;
+        this.model = model;
     }
 
     @Override
