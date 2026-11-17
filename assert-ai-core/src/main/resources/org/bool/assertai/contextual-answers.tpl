@@ -1,2 +1,10 @@
+Given the context, does the response correctly supply the information the question asks for?
+
+Context:
 {context}
-'{actual}' answers the question '{query}'
+
+Question:
+{query}
+
+Response:
+{actual}

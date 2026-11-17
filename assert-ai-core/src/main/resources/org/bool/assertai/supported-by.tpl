@@ -1,1 +1,7 @@
-Every factual claim in '{actual}' is supported by this context: '{context}'
+Does the context alone state or imply every factual claim in the text?
+
+Context:
+{context}
+
+Text:
+{actual}
