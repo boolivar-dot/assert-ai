@@ -32,6 +32,13 @@ public class AiAssert {
         return new ContextualAiAssert(actual, context, templateEvaluator);
     }
 
+    public AiAssert satisfies(String condition) {
+        if (!templateEvaluator.evaluateInline(condition, Collections.singletonMap("actual", actual))) {
+            throw new AssertionError("'" + actual + "' does not satisfy '" + condition + "'");
+        }
+        return this;
+    }
+
     public AiAssert isSemanticallyEquivalentTo(String expected) {
         if (!actualIsSemanticallyEquivalentTo(expected)) {
             throw new AssertionError("'" + actual + "' is not semantically equivalent to '" + expected + "'");

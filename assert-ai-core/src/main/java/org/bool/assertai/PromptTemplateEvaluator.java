@@ -21,9 +21,11 @@ public class PromptTemplateEvaluator {
     }
 
     public boolean evaluate(String templateName, Map<String, String> values) {
-        String blueprint = loadTemplate(templateName);
-        String prompt = template.render(blueprint, values);
-        return evaluator.evaluate(prompt);
+        return evaluateInline(loadTemplate(templateName), values);
+    }
+
+    boolean evaluateInline(String blueprint, Map<String, String> values) {
+        return evaluator.evaluate(template.render(blueprint, values));
     }
 
     private String loadTemplate(String name) {
