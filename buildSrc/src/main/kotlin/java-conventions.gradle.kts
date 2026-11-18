@@ -16,7 +16,9 @@ tasks {
         options.release = 8
     }
     named<Test>("test") {
-        useJUnitPlatform()
+        useJUnitPlatform() {
+            includeTags("none()")
+        }
         finalizedBy("jacocoTestReport")
     }
     withType<Javadoc>().configureEach {

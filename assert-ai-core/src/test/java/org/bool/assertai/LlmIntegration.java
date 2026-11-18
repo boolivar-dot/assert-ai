@@ -1,13 +1,13 @@
 package org.bool.assertai;
 
-import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
 import org.testcontainers.containers.Container;
 import org.testcontainers.ollama.OllamaContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.io.IOException;
 
-@Disabled("Dense model required")
+@Tag("llm-integration")
 class LlmIntegration {
 
     static final AssertAiConfig TEST_CONFIG = AssertAiConfig.SYSTEM.getUrl() == null
