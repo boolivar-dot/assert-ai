@@ -7,6 +7,8 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.io.IOException;
 
+import static org.bool.assertai.AiAssertions.withConfig;
+
 @Tag("llm-integration")
 class LlmIntegration {
 
@@ -38,5 +40,9 @@ class LlmIntegration {
         private static <T extends Exception> T unchecked(Exception e) throws T {
             return (T) e;
         }
+    }
+
+    static AiAssert assertAiThat(String actual) {
+        return withConfig(TEST_CONFIG).assertAiThat(actual);
     }
 }
