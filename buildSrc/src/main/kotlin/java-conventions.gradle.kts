@@ -17,7 +17,9 @@ tasks {
     }
     named<Test>("test") {
         useJUnitPlatform() {
-            includeTags("none()")
+            providers.gradleProperty("testTags").orNull?.let {
+                includeTags(it)
+            }
         }
         finalizedBy("jacocoTestReport")
     }
