@@ -6,6 +6,7 @@ import org.testcontainers.ollama.OllamaContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import static org.bool.assertai.AiAssertions.withConfig;
 
@@ -17,7 +18,7 @@ class LlmIntegration {
 
     static class OllamaTestcontainers {
 
-        static final String MODEL = "bespoke-minicheck";
+        static final String MODEL = Objects.toString(AssertAiConfig.SYSTEM.getUrl(), "bespoke-minicheck");
 
         static final OllamaContainer OLLAMA = new OllamaContainer(
             DockerImageName.parse("alpine/ollama").asCompatibleSubstituteFor("ollama/ollama"));
