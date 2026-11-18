@@ -5,7 +5,12 @@ permissions:
   pull-requests: write
 jobs:
   build:
+    name: ${{ matrix.suite }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [default, ollama, openrouter]
     steps:
     - uses: actions/checkout@v4
     - name: Set up JDK
@@ -18,25 +23,45 @@ jobs:
       uses: gradle/actions/setup-gradle@v4
 
     - name: Run Gradle checks
+      if: matrix.suite == 'default'
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: >-
         ./gradlew --stacktrace
+        '-PtestTags=any() | none()'
         -PpmdAuxClasspath=${{ steps.jdk8.outputs.path }}/jre/lib/rt.jar
         -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
         -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
-        ${{ env.IS_DEPENDABOT && 'check' || 'check sonar' }}
+        'check'
+
+    - name: Run Ollama integration tests
+      if: matrix.suite == 'ollama'
+      env:
+        ASSERT_AI_MODEL: ${{ vars.OLLAMA_MODEL }}
+      run: ./gradlew --stacktrace -PtestTags=llm-integration test
+
+    - name: Run OpenRouter integration tests
+      if: matrix.suite == 'openrouter'
+      env:
+        ASSERT_AI_URL: https://openrouter.ai/api/v1
+        ASSERT_AI_MODEL: ${{ vars.OPENROUTER_MODEL }}
+        ASSERT_AI_APIKEY: ${{ secrets.OPENROUTER_API_KEY }}
+      run: ./gradlew --stacktrace -PtestTags=llm-integration test
 
     - name: Upload test reports
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v4
       with:
-        name: reports
+        name: reports-${{ matrix.suite }}
         path: '**/build/reports/**/*'
 
+  release:
+    needs: build
+    if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'release/') }}
+    runs-on: ubuntu-latest
+    steps:
     - name: Release please
       id: release
-      if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'release/') }}
       uses: google-github-actions/release-please-action@v4
       with:
         target-branch: ${{ github.ref_name }}
