@@ -11,6 +11,7 @@ nullaway = "0.13.8"
 nullaway-plugin = "3.1.0"
 openai-java = "4.99.0"
 pmd = "7.27.0"
+sonatypePublish-plugin = "0.1.0"
 sonarqube-plugin = "7.6.0.18749"
 spotbugs-plugin = "6.5.13"
 testcontainers = "2.0.5"
@@ -18,6 +19,7 @@ testcontainers = "2.0.5"
 [plugins]
 errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }
 nullaway = { id = "net.ltgt.nullaway", version.ref = "nullaway-plugin" }
+sonatypePublish = { id = "io.github.boolivar.sonatype-portal-publish", version.ref = "sonatypePublish-plugin" }
 sonarqube = { id = "org.sonarqube", version.ref = "sonarqube-plugin" }
 spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugs-plugin" }
 versioning = { id = "pl.allegro.tech.build.axion-release", version.ref = "axion-plugin" }

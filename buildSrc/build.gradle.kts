@@ -9,6 +9,7 @@ repositories {
 dependencies {
     implementation(plugin(libs.plugins.errorprone))
     implementation(plugin(libs.plugins.nullaway))
+    implementation(plugin(libs.plugins.sonatypePublish))
     implementation(plugin(libs.plugins.spotbugs))
     implementation(libs.checkstyle)
     implementation(libs.pmd)

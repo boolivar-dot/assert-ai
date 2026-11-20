@@ -1,9 +1,8 @@
 plugins {
-    id("java-conventions")
-    `java-library`
+    id("java-library-conventions")
 }
 
 dependencies {
-    implementation(libs.openai.java)
+    api(libs.openai.java)
     testImplementation(libs.bundles.testcontainers)
 }
