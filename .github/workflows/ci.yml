@@ -3,6 +3,9 @@ on: push
 permissions:
   contents: write
   pull-requests: write
+env:
+  BUILD_JDK_VERSION: '25'
+  BUILD_JDK_DISTRIBUTION: 'temurin'
 jobs:
   build:
     name: ${{ matrix.suite }}
@@ -16,8 +19,8 @@ jobs:
     - name: Set up JDK
       uses: actions/setup-java@v4
       with:
-        java-version: '25'
-        distribution: 'temurin'
+        java-version: ${{ env.BUILD_JDK_VERSION }}
+        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
@@ -59,9 +62,41 @@ jobs:
     needs: build
     if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'release/') }}
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
     - name: Release please
       id: release
-      uses: google-github-actions/release-please-action@v4
+      uses: googleapis/release-please-action@v4
       with:
+        token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
         target-branch: ${{ github.ref_name }}
+
+  publish:
+    needs: release
+    if: ${{ needs.release.outputs.release_created }}
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: refs/tags/${{ needs.release.outputs.tag_name }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Set up JDK
+      uses: actions/setup-java@v4
+      with:
+        java-version: ${{ env.BUILD_JDK_VERSION }}
+        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v4
+
+    - name: Upload to Central Portal
+      env:
+        ORG_GRADLE_PROJECT_sonatypeSigningKey: ${{ secrets.GPG_KEY }}
+        ORG_GRADLE_PROJECT_sonatypeSigningSecret: ${{ secrets.GPG_SECRET }}
+        ORG_GRADLE_PROJECT_sonatypeMavenCentralUser: ${{ secrets.SONATYPE_USER }}
+        ORG_GRADLE_PROJECT_sonatypeMavenCentralPassword: ${{ secrets.SONATYPE_PASSWORD }}
+      run: ./gradlew --stacktrace -x check publishToSonatype
