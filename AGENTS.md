@@ -17,12 +17,12 @@
 - When asked to commit, write a single line in the Conventional Commits format `type: description`. Examples include `feat: add relevance assertion` and `test: cover missing placeholders`.
 
 ## Verification
-Do not run tests, builds, or automated checks unless explicitly requested or strictly required to complete the task.
-
 Run from the repository root using `./gradlew` on Unix or `.\gradlew.bat` in PowerShell:
 
-- Full CI-equivalent verification: `./gradlew check` (tests, Checkstyle, PMD, and SpotBugs).
-- Focused test: `./gradlew :assert-ai-core:test --tests 'org.bool.assertai.ClassName'` (replace `ClassName` with the test class).
+- `testTags` is a Gradle project property that accepts a JUnit tag expression. `gradle.properties` defaults it to `none()`, which selects only untagged tests.
+- Run the default tests, Checkstyle, PMD, and SpotBugs with `./gradlew check`. The default CI job uses `./gradlew '-PtestTags=any() | none()' check` to include both tagged and untagged tests.
+- Run only the LLM integration tests with `./gradlew -PtestTags=llm-integration :assert-ai-core:test`.
+- Run a focused test with `./gradlew :assert-ai-core:test --tests 'org.bool.assertai.ClassName'`. Replace `ClassName` with the test class and add `-PtestTags=llm-integration` for an LLM integration test.
 - Compile production and test code without calling the AI service: `./gradlew :assert-ai-core:classes :assert-ai-core:testClasses`.
 - `jar` depends on `check`: packaging is not a test-free shortcut. `test` finalizes with `jacocoTestReport`; reports are under `assert-ai-core/build/reports/`.
 - Lint rules are under `gradle/config/checkstyle/` and `gradle/config/pmd/`, with a separate PMD test ruleset. Checkstyle import groups are `org.bool`, other packages, `java`, `javax`, then static imports; imports are sorted within groups.
