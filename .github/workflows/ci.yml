@@ -14,6 +14,9 @@ jobs:
       fail-fast: false
       matrix:
         suite: [default, ollama, openrouter]
+        exclude:
+          - suite: ${{ startsWith(github.ref_name, 'dependabot/') && 'ollama' }}
+          - suite: ${{ startsWith(github.ref_name, 'dependabot/') && 'openrouter' }}
     steps:
     - uses: actions/checkout@v7
 
@@ -33,7 +36,6 @@ jobs:
       run: >-
         ./gradlew --stacktrace
         '-PtestTags=any() | none()'
-        -PpmdAuxClasspath=${{ steps.jdk8.outputs.path }}/jre/lib/rt.jar
         -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
         -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
         'check'
