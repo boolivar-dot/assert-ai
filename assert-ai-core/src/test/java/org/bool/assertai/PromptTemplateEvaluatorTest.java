@@ -15,6 +15,9 @@ import static org.mockito.BDDMockito.*;
 class PromptTemplateEvaluatorTest {
 
     @Mock
+    private ResourceLoader resourceLoader;
+
+    @Mock
     private PromptTemplate template;
 
     @Mock
@@ -26,6 +29,8 @@ class PromptTemplateEvaluatorTest {
     @Test
     void testLoadAndRender() {
         var values = Map.of("test", "Hello");
+        given(resourceLoader.loadResource("test.tpl"))
+            .willReturn("{test} test");
         given(template.render("{test} test", values))
             .willReturn("Hello test");
         given(aiEvaluator.evaluate("Hello test"))
