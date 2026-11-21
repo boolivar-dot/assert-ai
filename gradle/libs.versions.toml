@@ -6,6 +6,7 @@ errorprone = "2.50.0"
 errorprone-plugin = "5.1.0"
 jspecify = "1.0.1"
 junit = "6.1.3"
+logback = "1.6.8"
 mockito = "5.24.0"
 nullaway = "0.13.8"
 nullaway-plugin = "3.1.0"
@@ -32,6 +33,7 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-platformLauncher = { module = "org.junit.platform:junit-platform-launcher" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 mockito-bom = { module = "org.mockito:mockito-bom", version.ref = "mockito" }
 mockito-core = { module = "org.mockito:mockito-core" }
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter" }
@@ -44,4 +46,4 @@ testcontainers-ollama = { module = "org.testcontainers:testcontainers-ollama", v
 errorprone = ["errorprone-core", "nullaway"]
 testing = ["assertj", "junit-jupiter", "mockito-core", "mockito-junit"]
 testcontainers = ["testcontainers-ollama"]
-testing-runtime = ["junit-platformLauncher"]
+testing-runtime = ["junit-platformLauncher", "logback-classic"]
