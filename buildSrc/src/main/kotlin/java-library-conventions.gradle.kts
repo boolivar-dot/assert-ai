@@ -4,6 +4,12 @@ plugins {
     id("io.github.boolivar.sonatype-portal-publish")
 }
 
+tasks.withType<Jar>().configureEach {
+    metaInf {
+        from(rootProject.file("LICENSE"))
+    }
+}
+
 publishing {
     publications {
         register<MavenPublication>("maven") {
