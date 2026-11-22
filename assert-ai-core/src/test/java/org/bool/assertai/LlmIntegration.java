@@ -16,9 +16,13 @@ class LlmIntegration {
     static final AssertAiConfig TEST_CONFIG = AssertAiConfig.SYSTEM.getUrl() == null
         ? OllamaTestcontainers.CONFIG : AssertAiConfig.SYSTEM;
 
+    static AiAssert assertAiThat(String actual) {
+        return withConfig(TEST_CONFIG).assertAiThat(actual);
+    }
+
     static class OllamaTestcontainers {
 
-        static final String MODEL = Objects.toString(AssertAiConfig.SYSTEM.getUrl(), "bespoke-minicheck");
+        static final String MODEL = Objects.toString(AssertAiConfig.SYSTEM.getModel(), "bespoke-minicheck");
 
         static final OllamaContainer OLLAMA = new OllamaContainer(
             DockerImageName.parse("alpine/ollama").asCompatibleSubstituteFor("ollama/ollama"));
@@ -41,9 +45,5 @@ class LlmIntegration {
         private static <T extends Exception> T unchecked(Exception e) throws T {
             return (T) e;
         }
-    }
-
-    static AiAssert assertAiThat(String actual) {
-        return withConfig(TEST_CONFIG).assertAiThat(actual);
     }
 }
