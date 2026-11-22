@@ -19,10 +19,13 @@ public class AssertAiConfig {
 
     private final String apiKey;
 
-    AssertAiConfig(String model, String url, String apiKey) {
-        this.model = model;
-        this.url = url;
-        this.apiKey = apiKey;
+    private final String systemPrompt;
+
+    AssertAiConfig(Builder builder) {
+        this.model = builder.model;
+        this.url = builder.url;
+        this.apiKey = builder.apiKey;
+        this.systemPrompt = builder.systemPrompt;
     }
 
     public static Builder builder() {
@@ -30,7 +33,7 @@ public class AssertAiConfig {
     }
 
     public Builder configure() {
-        return builder().model(model).url(url).apiKey(apiKey);
+        return builder().model(model).url(url).apiKey(apiKey).systemPrompt(systemPrompt);
     }
 
     public String getModel() {
@@ -43,6 +46,10 @@ public class AssertAiConfig {
 
     public String getApiKey() {
         return apiKey;
+    }
+
+    public String getSystemPrompt() {
+        return systemPrompt;
     }
 
     static AssertAiConfig load() {
@@ -71,8 +78,9 @@ public class AssertAiConfig {
             Collections.shuffle(letters);
             apiKey = String.join("", letters);
         }
+        String systemPrompt = resolve("systemPrompt", properties);
 
-        return new AssertAiConfig(model, url, apiKey);
+        return builder().model(model).url(url).apiKey(apiKey).systemPrompt(systemPrompt).build();
     }
 
     private static String resolve(String key, Properties properties) {
@@ -92,6 +100,8 @@ public class AssertAiConfig {
 
         private String apiKey;
 
+        private String systemPrompt;
+
         Builder() {
         }
 
@@ -110,8 +120,13 @@ public class AssertAiConfig {
             return this;
         }
 
+        public Builder systemPrompt(String systemPrompt) {
+            this.systemPrompt = systemPrompt;
+            return this;
+        }
+
         public AssertAiConfig build() {
-            return new AssertAiConfig(model, url, apiKey);
+            return new AssertAiConfig(this);
         }
     }
 }

@@ -25,17 +25,14 @@ public class OpenAiAssertionEvaluator implements AiAssertionEvaluator {
 
     private final String systemPrompt;
 
-    public OpenAiAssertionEvaluator() {
-        this(AssertAiConfig.SYSTEM);
-    }
-
-    public OpenAiAssertionEvaluator(AssertAiConfig config) {
-        this(config.getModel(), OpenAIOkHttpClient.builder().fromEnv()
-                .baseUrl(Optional.ofNullable(config.getUrl())).apiKey(Optional.ofNullable(config.getApiKey())).build());
-    }
-
-    public OpenAiAssertionEvaluator(String model) {
-        this(model, OpenAIOkHttpClient.fromEnv());
+    public static OpenAiAssertionEvaluator ofConfig(AssertAiConfig config) {
+        OpenAIClient client = OpenAIOkHttpClient.builder().fromEnv()
+            .baseUrl(Optional.ofNullable(config.getUrl()))
+            .apiKey(Optional.ofNullable(config.getApiKey()))
+            .build();
+        return config.getSystemPrompt() != null
+            ? new OpenAiAssertionEvaluator(config.getModel(), client, config.getSystemPrompt())
+            : new OpenAiAssertionEvaluator(config.getModel(), client);
     }
 
     public OpenAiAssertionEvaluator(String model, OpenAIClient client) {

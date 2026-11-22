@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OpenAiAssertionEvaluatorTest extends LlmIntegration {
 
-    private final OpenAiAssertionEvaluator evaluator = new OpenAiAssertionEvaluator(TEST_CONFIG);
+    private final OpenAiAssertionEvaluator evaluator = OpenAiAssertionEvaluator.ofConfig(TEST_CONFIG);
 
     @Test
     void testQuestionEvaluation() {
