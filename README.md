@@ -1,0 +1,127 @@
+# assert-ai
+
+assert-ai provides AssertJ-style assertions for testing AI model responses in Java.
+
+```java
+assertAiThat("42")
+    .isRelevantResponseTo("The Answer to the Ultimate Question of Life, the Universe, and Everything");
+```
+
+Pass the response from your application to `assertAiThat` and describe what makes it acceptable. A configured language model judges the meaning of the text, so different wordings can satisfy the same assertion. The API accepts any `String`, including a human-written answer.
+
+## Setup
+
+Add `io.github.boolivar:assert-ai-core` to your test dependencies. In `src/test/resources/assert-ai.properties`, set the base URL of your OpenAI-compatible chat completions endpoint and the ID of the model that will judge your assertions. This example assumes a local endpoint serving `bespoke-minicheck`.
+
+```properties
+url=http://localhost:11434/v1
+model=bespoke-minicheck
+```
+
+If the endpoint requires authentication, supply its key through the `ASSERT_AI_APIKEY` environment variable.
+
+## Usage
+
+```java
+import static org.bool.assertai.AiAssertions.assertAiThat;
+import static org.bool.assertai.AiAssertions.givenContext;
+```
+
+Suppose you are testing a support assistant. Capture its reply and check whether it conveys the expected return policy.
+
+```java
+String question = "How long do I have to return my order?";
+String reply = supportAssistant.answer(question);
+
+assertAiThat(reply)
+    .isSemanticallyEquivalentTo("You can return your order within 30 days of delivery.");
+```
+
+If several answers are acceptable, check that the reply answers the question and that the policy supports every factual claim it makes.
+
+```java
+givenContext("Customers may return an order within 30 days of delivery. Return shipping is free.")
+    .assertAiThat(reply)
+    .isSupportedByContext()
+    .answers(question);
+```
+
+**Relevance.** Check whether the reply helps answer the customer's question and stays off an unrelated topic.
+
+```java
+assertAiThat(reply)
+    .isRelevantResponseTo(question)
+    .isNotRelevantTo("Resetting an account password");
+```
+
+**Claims backed by multiple sources.** When an assistant summarizes an order, pass the order record and the carrier update together. The evaluator checks whether those records support every factual claim in the summary.
+
+```java
+String summary = supportAssistant.answer("What happened to order 421?");
+assertAiThat(summary).isSupportedBy(
+    "Order 421 shipped on Monday.",
+    "The carrier delivered order 421 to the front desk on Wednesday.");
+```
+
+## Prompt templates
+
+Built-in assertions render a [bundled template](assert-ai-core/src/main/resources/org/bool/assertai) as the evaluator's user message. With `satisfies(...)`, you write that template yourself. Phrase the criterion as a yes/no question and include the placeholders for the text you want judged.
+
+| Placeholder | Value | Available in |
+| --- | --- | --- |
+| `{actual}` | The response passed to `assertAiThat(...)` | All assertion templates |
+| `{context}` | The supplied passages, joined with newlines in the order given | Built-ins that take context, and `satisfies` after `givenContext(...)` or `withContext(...)` |
+| `{expected}` | The reference text | The built-in `isSemanticallyEquivalentTo(...)` template |
+| `{query}` | The question the response should address | The built-in `answers(...)`, `isRelevantResponseTo(...)`, and `isNotRelevantResponseTo(...)` templates |
+
+For example, a custom assertion can judge both tone and adherence to a policy.
+
+```java
+String refundReply = supportAssistant.answer("My refund is late. What should I do?");
+assertAiThat(refundReply)
+    .withContext("For a delayed refund, direct the customer to the billing team.")
+    .satisfies("Does the reply politely give the next step required by the policy?"
+        + "\nPolicy: {context}\nReply: {actual}");
+```
+
+Placeholder names are case-sensitive. Substitution runs once, so braces inside a reply or passage are preserved. A placeholder with a missing or null value raises `IllegalArgumentException` before the model is called. The evaluator receives `systemPrompt` verbatim as a separate system message.
+
+## Configuration
+
+The static assertions use `AssertAiConfig.SYSTEM`, loaded once. Each setting takes its value from the first source that defines it, in the order shown from left to right.
+
+| JVM system property | Environment variable | Classpath `assert-ai.properties` | Purpose |
+| --- | --- | --- | --- |
+| `assert-ai.model` | `ASSERT_AI_MODEL` | `model` | Required evaluator model ID |
+| `assert-ai.url` | `ASSERT_AI_URL` | `url` | Required API base URL |
+| `assert-ai.apiKey` | `ASSERT_AI_APIKEY` | — | Endpoint credential |
+| `assert-ai.systemPrompt` | `ASSERT_AI_SYSTEMPROMPT` | `systemPrompt` | Replaces the built-in evaluator instructions. Ask for a one-word `Yes` or `No` verdict. |
+
+For example, set `-Dassert-ai.model=another-model-id` on the test JVM to try a different evaluator at the configured URL.
+
+To prevent secrets from being committed to version control, assert-ai rejects API keys stored in `assert-ai.properties`. Supply credentials through `ASSERT_AI_APIKEY` or the `assert-ai.apiKey` JVM system property. For local endpoints that ignore credentials, you can omit the key and let `SYSTEM` generate a placeholder. An explicitly empty key disables generation.
+
+To use another evaluator for one test, copy the system settings, override the model, and use the resulting factory for that test's assertions.
+
+```java
+import org.bool.assertai.AiAssertionFactory;
+import org.bool.assertai.AiAssertions;
+import org.bool.assertai.AssertAiConfig;
+```
+
+```java
+AiAssertionFactory judge = AiAssertions.withConfig(AssertAiConfig.SYSTEM.configure()
+    .model("another-model-id")
+    .build());
+
+judge.assertAiThat(reply)
+    .satisfies("Does this reply tell the customer how long they have to return an order?\n{actual}");
+```
+
+Use `AssertAiConfig.builder()` to start with an empty configuration. Its builder accepts `model(...)`, `url(...)`, `apiKey(...)`, and `systemPrompt(...)`.
+
+## Model limitations
+
+Each assertion asks the evaluator model for a yes/no verdict. A model may recognize that “30 days from purchase” is relevant yet overlook that the policy counts from *delivery*. Try your chosen evaluator on correct answers and near misses for the assertions you use. Changing the evaluator or its version can change the result for the same reply, even at temperature zero.
+
+A verdict that fails the assertion raises `AssertionError`. If the evaluator replies with an explanation instead of a yes/no verdict, the evaluation raises `IllegalStateException`.
