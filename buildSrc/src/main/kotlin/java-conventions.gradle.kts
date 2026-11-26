@@ -16,6 +16,9 @@ tasks {
         options.release = 8
     }
     named<Test>("test") {
+        providers.systemProperty("assert-ai.model").orNull?.let {
+            systemProperty("assert-ai.model", it)
+        }
         useJUnitPlatform() {
             providers.gradleProperty("testTags").orNull?.let {
                 includeTags(it)

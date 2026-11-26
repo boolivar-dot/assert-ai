@@ -36,30 +36,24 @@ jobs:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: >-
         ./gradlew --stacktrace
-        '-PtestTags=any() | none()'
         -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
         -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
         'check'
 
     - name: Run Ollama llama integration tests
       if: matrix.suite == 'llama'
-      env:
-        ASSERT_AI_MODEL: ${{ vars.LLAMA_MODEL }}
-      run: ./gradlew --stacktrace -PtestTags=llm-integration test
+      run: ./gradlew --stacktrace -PtestTags=llm-integration '-Dassert-ai.model=${{ vars.LLAMA_MODEL }}' test
 
     - name: Run Ollama qwen integration tests
       if: matrix.suite == 'qwen'
-      env:
-        ASSERT_AI_MODEL: ${{ vars.QWEN_MODEL }}
-      run: ./gradlew --stacktrace -PtestTags=llm-integration test
+      run: ./gradlew --stacktrace -PtestTags=llm-integration '-Dassert-ai.model=${{ vars.QWEN_MODEL }}' test
 
     - name: Run OpenRouter integration tests
       if: matrix.suite == 'openrouter'
       env:
         ASSERT_AI_URL: https://openrouter.ai/api/v1
-        ASSERT_AI_MODEL: ${{ vars.OPENROUTER_MODEL }}
         ASSERT_AI_APIKEY: ${{ secrets.OPENROUTER_API_KEY }}
-      run: ./gradlew --stacktrace -PtestTags=llm-integration test
+      run: ./gradlew --stacktrace -PtestTags=llm-integration '-Dassert-ai.model=${{ vars.OPENROUTER_MODEL }}' test
 
     - name: Upload test reports
       if: ${{ !cancelled() }}
