@@ -11,14 +11,21 @@ Pass the response from your application to `assertAiThat` and describe what make
 
 ## Setup
 
-Add `io.github.boolivar:assert-ai-core` to your test dependencies. In `src/test/resources/assert-ai.properties`, set the base URL of your OpenAI-compatible chat completions endpoint and the ID of the model that will judge your assertions. This example assumes a local endpoint serving `bespoke-minicheck`.
+Add `io.github.boolivar:assert-ai-core` to your test dependencies. The built-in evaluator currently supports only the [OpenAI Chat Completions API](https://developers.openai.com/api/reference/resources/chat). Each evaluation sends a `POST` request to `/chat/completions` under the configured base URL. Choose a model that accepts system and user messages with `temperature` set to `0` and can return a one-word `Yes` or `No` verdict.
+
+To use OpenAI's hosted API, set the base URL and evaluator model in `src/test/resources/assert-ai.properties` and supply your OpenAI API key through the `ASSERT_AI_APIKEY` environment variable.
+
+```properties
+url=https://api.openai.com/v1
+model=gpt-4.1-mini
+```
+
+You can also use a server that implements the same API. For example, these settings use Ollama's local endpoint with the `bespoke-minicheck` model.
 
 ```properties
 url=http://localhost:11434/v1
 model=bespoke-minicheck
 ```
-
-If the endpoint requires authentication, supply its key through the `ASSERT_AI_APIKEY` environment variable.
 
 ## Usage
 
