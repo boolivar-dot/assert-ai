@@ -31,7 +31,6 @@ model=bespoke-minicheck
 
 ```java
 import static org.bool.assertai.AiAssertions.assertAiThat;
-import static org.bool.assertai.AiAssertions.givenContext;
 ```
 
 Suppose you are testing a support assistant. Capture its reply and check whether it conveys the expected return policy.
@@ -47,8 +46,8 @@ assertAiThat(reply)
 If several answers are acceptable, check that the reply answers the question and that the policy supports every factual claim it makes.
 
 ```java
-givenContext("Customers may return an order within 30 days of delivery. Return shipping is free.")
-    .assertAiThat(reply)
+assertAiThat(reply)
+    .withContext("Customers may return an order within 30 days of delivery. Return shipping is free.")
     .isSupportedByContext()
     .answers(question);
 ```
