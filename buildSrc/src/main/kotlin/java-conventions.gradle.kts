@@ -57,6 +57,11 @@ pmd {
 }
 
 tasks {
+    named<Pmd>("pmdMain") {
+        providers.gradleProperty("pmdAuxClasspath").orNull?.takeIf { it.isNotEmpty() }?.let {
+            classpath = files(it) + (classpath ?: files())
+        }
+    }
     named<Pmd>("pmdTest") {
         ruleSets = listOf("test-ruleset.xml")
     }
