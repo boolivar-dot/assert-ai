@@ -94,6 +94,7 @@ class ContextualAiAssertTest {
     }
 
     @Test
+    @SuppressWarnings("PMD.UnitTestShouldIncludeAssert")
     void testWithContext() {
         given(evaluator.evaluateInline("Is valid?", Map.of("actual", "test-value", "context", "A\nB\nC\nD\nE\nF")))
             .willReturn(true);
