@@ -86,15 +86,19 @@ public class ContextualAiAssert {
     }
 
     private boolean actualIsSupportedByContext() {
-        return evaluate("supported-by.tpl", null);
+        return evaluate("supported-by.tpl");
     }
 
     private boolean actualIsRelevant() {
-        return evaluate("relevant-to.tpl", null);
+        return evaluate("relevant-to.tpl");
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
         return evaluate("contextual-relevant-response-to.tpl", query);
+    }
+
+    private boolean evaluate(String template) {
+        return templateEvaluator.evaluate(template, contextValues());
     }
 
     private boolean evaluate(String template, String query) {
