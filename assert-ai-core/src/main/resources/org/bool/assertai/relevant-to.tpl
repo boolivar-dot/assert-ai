@@ -1,4 +1,4 @@
-Does the text address a topic in the context? A shared word alone is insufficient.
+Does the text address a topic in the context?
 
 Context:
 {context}
