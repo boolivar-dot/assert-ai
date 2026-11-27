@@ -44,6 +44,8 @@ class AiAssertTest {
             .willReturn(true);
         assertion
             .isRelevantResponseTo("Q?");
+        assertThatThrownBy(() -> assertion.isRelevantResponseTo("X?"))
+            .isInstanceOf(AssertionError.class);
     }
 
     @Test
