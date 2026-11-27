@@ -24,6 +24,9 @@ tasks {
                 includeTags(it)
             }
         }
+        jvmArgumentProviders.add(objects.newInstance<JavaAgentArgumentProvider>().apply {
+            agentJar.from(mockitoAgent)
+        })
         finalizedBy("jacocoTestReport")
     }
     withType<Javadoc>().configureEach {
@@ -53,12 +56,13 @@ pmd {
     toolVersion = net.sourceforge.pmd.PMDVersion.VERSION
 }
 
-tasks.named<Pmd>("pmdTest") {
-    ruleSets = listOf("test-ruleset.xml")
-}
-
-tasks.withType<Pmd>().configureEach {
-    pmdClasspath += files("$rootDir/gradle/config/pmd")
+tasks {
+    named<Pmd>("pmdTest") {
+        ruleSets = listOf("test-ruleset.xml")
+    }
+    withType<Pmd>().configureEach {
+        pmdClasspath += files("$rootDir/gradle/config/pmd")
+    }
 }
 
 spotbugs {
@@ -71,9 +75,11 @@ repositories {
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
+val mockitoAgent = configurations.create("mockitoAgent")
 
 dependencies {
     testImplementation(platform(libs.findLibrary("mockito.bom").get()))
     testImplementation(libs.findBundle("testing").get())
     testRuntimeOnly(libs.findBundle("testing.runtime").get())
+    mockitoAgent("${libs.findLibrary("mockito.core").get().get()}:${libs.findVersion("mockito").get()}@jar")
 }
