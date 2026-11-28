@@ -19,7 +19,7 @@ class ContextualAiAssertTest {
 
     @Test
     void testRelevant() {
-        given(evaluator.evaluate("relevant-to.tpl", values))
+        given(evaluator.evaluate("relevant-to.prompt", values))
             .willReturn(true);
         assertion
             .isRelevant();
@@ -32,9 +32,9 @@ class ContextualAiAssertTest {
         assertion
             .isNotRelevant();
         then(evaluator).should()
-            .evaluate("relevant-to.tpl", values);
+            .evaluate("relevant-to.prompt", values);
 
-        given(evaluator.evaluate("relevant-to.tpl", values))
+        given(evaluator.evaluate("relevant-to.prompt", values))
             .willReturn(true);
         assertThatThrownBy(assertion::isNotRelevant)
             .isInstanceOf(AssertionError.class);
@@ -43,7 +43,7 @@ class ContextualAiAssertTest {
     @Test
     void testRelevantResponseTo() {
         values.put("query", "Q?");
-        given(evaluator.evaluate("contextual-relevant-response-to.tpl", values))
+        given(evaluator.evaluate("contextual-relevant-response-to.prompt", values))
             .willReturn(true);
         assertion
             .isRelevantResponseTo("Q?");
@@ -54,7 +54,7 @@ class ContextualAiAssertTest {
     @Test
     void testNotRelevantResponseTo() {
         values.put("query", "Q?");
-        given(evaluator.evaluate("contextual-relevant-response-to.tpl", values))
+        given(evaluator.evaluate("contextual-relevant-response-to.prompt", values))
             .willReturn(true);
         assertion
             .isNotRelevantResponseTo("X?");
@@ -64,7 +64,7 @@ class ContextualAiAssertTest {
 
     @Test
     void testSupportedByContext() {
-        given(evaluator.evaluate("supported-by.tpl", values))
+        given(evaluator.evaluate("supported-by.prompt", values))
             .willReturn(true);
         assertion
             .isSupportedByContext();
@@ -75,7 +75,7 @@ class ContextualAiAssertTest {
     @Test
     void testAnswers() {
         values.put("query", "Q?");
-        given(evaluator.evaluate("contextual-answers.tpl", values))
+        given(evaluator.evaluate("contextual-answers.prompt", values))
             .willReturn(true);
         assertion
             .answers("Q?");

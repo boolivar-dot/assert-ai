@@ -106,19 +106,19 @@ public class AiAssert {
     }
 
     private boolean actualIsSemanticallyEquivalentTo(String expected) {
-        return evaluate("semantically-equivalent-to.tpl", "expected", expected);
+        return evaluate("semantically-equivalent-to.prompt", "expected", expected);
     }
 
     private boolean actualIsSupportedBy(String context) {
-        return evaluate("supported-by.tpl", "context", context);
+        return evaluate("supported-by.prompt", "context", context);
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
-        return evaluate("relevant-response-to.tpl", "query", query);
+        return evaluate("relevant-response-to.prompt", "query", query);
     }
 
     private boolean actualIsRelevantTo(String context) {
-        return evaluate("relevant-to.tpl", "context", context);
+        return evaluate("relevant-to.prompt", "context", context);
     }
 
     private boolean evaluate(String template, String name, String value) {

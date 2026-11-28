@@ -65,7 +65,7 @@ public class ContextualAiAssert {
     }
 
     public ContextualAiAssert answers(String query) {
-        if (!evaluate("contextual-answers.tpl", query)) {
+        if (!evaluate("contextual-answers.prompt", query)) {
             throw new AssertionError("'" + actual + "' does not answer '" + query + "'");
         }
         return this;
@@ -86,15 +86,15 @@ public class ContextualAiAssert {
     }
 
     private boolean actualIsSupportedByContext() {
-        return evaluate("supported-by.tpl");
+        return evaluate("supported-by.prompt");
     }
 
     private boolean actualIsRelevant() {
-        return evaluate("relevant-to.tpl");
+        return evaluate("relevant-to.prompt");
     }
 
     private boolean actualIsRelevantResponseTo(String query) {
-        return evaluate("contextual-relevant-response-to.tpl", query);
+        return evaluate("contextual-relevant-response-to.prompt", query);
     }
 
     private boolean evaluate(String template) {

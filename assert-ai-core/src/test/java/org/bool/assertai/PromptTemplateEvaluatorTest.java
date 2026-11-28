@@ -29,14 +29,14 @@ class PromptTemplateEvaluatorTest {
     @Test
     void testLoadAndRender() {
         var values = Map.of("test", "Hello");
-        given(resourceLoader.loadResource("test.tpl"))
+        given(resourceLoader.loadResource("test.prompt"))
             .willReturn("{test} test");
         given(template.render("{test} test", values))
             .willReturn("Hello test");
         given(aiEvaluator.evaluate("Hello test"))
             .willReturn(true);
 
-        assertThat(templateEvaluator.evaluate("test.tpl", values))
+        assertThat(templateEvaluator.evaluate("test.prompt", values))
             .isTrue();
     }
 }

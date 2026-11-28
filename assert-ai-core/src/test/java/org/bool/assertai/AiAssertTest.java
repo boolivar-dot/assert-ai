@@ -16,7 +16,7 @@ class AiAssertTest {
 
     @Test
     void testRelevantTo() {
-        given(evaluator.evaluate("relevant-to.tpl", Map.of("actual", "test-value", "context", "A\nB\nC")))
+        given(evaluator.evaluate("relevant-to.prompt", Map.of("actual", "test-value", "context", "A\nB\nC")))
             .willReturn(true);
         assertion
             .isRelevantTo("A\nB\nC")
@@ -35,12 +35,12 @@ class AiAssertTest {
             .isNotRelevantTo(List.of("A", "B", "C"))
             ;
         then(evaluator).should(times(3))
-            .evaluate("relevant-to.tpl", Map.of("actual", "test-value", "context", "A\nB\nC"));
+            .evaluate("relevant-to.prompt", Map.of("actual", "test-value", "context", "A\nB\nC"));
     }
 
     @Test
     void testRelevantResponseTo() {
-        given(evaluator.evaluate("relevant-response-to.tpl", Map.of("actual", "test-value", "query", "Q?")))
+        given(evaluator.evaluate("relevant-response-to.prompt", Map.of("actual", "test-value", "query", "Q?")))
             .willReturn(true);
         assertion
             .isRelevantResponseTo("Q?");
@@ -50,19 +50,19 @@ class AiAssertTest {
 
     @Test
     void testNotRelevantResponseTo() {
-        given(evaluator.evaluate("relevant-response-to.tpl", Map.of("actual", "test-value", "query", "Q?")))
+        given(evaluator.evaluate("relevant-response-to.prompt", Map.of("actual", "test-value", "query", "Q?")))
             .willReturn(true);
         assertion
             .isNotRelevantResponseTo("X?");
         then(evaluator).should()
-            .evaluate("relevant-response-to.tpl", Map.of("actual", "test-value", "query", "X?"));
+            .evaluate("relevant-response-to.prompt", Map.of("actual", "test-value", "query", "X?"));
         assertThatThrownBy(() -> assertion.isNotRelevantResponseTo("Q?"))
             .isInstanceOf(AssertionError.class);
     }
 
     @Test
     void testSupportedBy() {
-        given(evaluator.evaluate("supported-by.tpl", Map.of("actual", "test-value", "context", "A\nB\nC")))
+        given(evaluator.evaluate("supported-by.prompt", Map.of("actual", "test-value", "context", "A\nB\nC")))
             .willReturn(true);
         assertion
             .isSupportedBy("A\nB\nC")
@@ -75,7 +75,7 @@ class AiAssertTest {
 
     @Test
     void testSemanticallyEquivalentTo() {
-        given(evaluator.evaluate("semantically-equivalent-to.tpl", Map.of("actual", "test-value", "expected", "test value")))
+        given(evaluator.evaluate("semantically-equivalent-to.prompt", Map.of("actual", "test-value", "expected", "test value")))
             .willReturn(true);
         assertion
             .isSemanticallyEquivalentTo("test value");
