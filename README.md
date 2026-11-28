@@ -21,13 +21,13 @@ Add `io.github.boolivar.assertai:assert-ai-core` to your test dependencies.
 <dependency>
     <groupId>io.github.boolivar.assertai</groupId>
     <artifactId>assert-ai-core</artifactId>
-    <version>0.0.0</version>
+    <version>0.1.0</version>
     <scope>test</scope>
 </dependency>
 ```
 ```gradle
 dependencies {
-    testImplementation("io.github.boolivar.assertai:assert-ai-core:0.0.0")
+    testImplementation("io.github.boolivar.assertai:assert-ai-core:0.1.0")
 }
 ```
 <!-- x-release-please-end -->
