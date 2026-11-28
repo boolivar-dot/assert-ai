@@ -17,7 +17,7 @@ publishing {
             afterEvaluate {
                 pom {
                     name = "$groupId:$artifactId"
-                    description = "AI-powered assertions for Java tests"
+                    description = project.description
                     url = "https://github.com/boolivar/assert-ai"
                     inceptionYear = "2026"
                     licenses {
