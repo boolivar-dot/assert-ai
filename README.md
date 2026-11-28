@@ -1,5 +1,10 @@
 # assert-ai
 
+[![Maven Central Version](https://img.shields.io/maven-central/v/io.github.boolivar.assertai/assert-ai-core)](https://central.sonatype.com/namespace/io.github.boolivar.assertai)
+[![CI](https://github.com/boolivar/assert-ai/workflows/CI/badge.svg)](https://github.com/boolivar/assert-ai/actions/workflows/ci.yml)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://conventionalcommits.org)
+[![License](https://img.shields.io/github/license/boolivar/assert-ai)](LICENSE)
+
 AI-powered assertions for Java.
 
 ```java
