@@ -18,7 +18,7 @@ scmVersion {
     )
 }
 
-group = "io.github.boolivar"
+group = "io.github.boolivar.assertai"
 version = scmVersion.version
 
 subprojects {
