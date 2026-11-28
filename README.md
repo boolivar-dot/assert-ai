@@ -1,6 +1,6 @@
 # assert-ai
 
-assert-ai provides AssertJ-style assertions for testing AI model responses in Java.
+AI-powered assertions for Java.
 
 ```java
 @Test
@@ -126,7 +126,8 @@ The static assertions use `AssertAiConfig.SYSTEM`, loaded once. Each setting tak
 
 For example, set `-Dassert-ai.model=another-model-id` on the test JVM to try a different evaluator at the configured URL.
 
-To prevent secrets from being committed to version control, assert-ai rejects API keys stored in `assert-ai.properties`. Supply credentials through `ASSERT_AI_APIKEY` or the `assert-ai.apiKey` JVM system property. For local endpoints that ignore credentials, you can omit the key and let `SYSTEM` generate a placeholder. An explicitly empty key disables generation.
+> [!NOTE]
+> To prevent secrets from being committed to version control, assert-ai rejects API keys stored in `assert-ai.properties`. Supply credentials through `ASSERT_AI_APIKEY` or the `assert-ai.apiKey` JVM system property. For local endpoints that ignore credentials, you can omit the key and let `SYSTEM` generate a placeholder. An explicitly empty key disables generation.
 
 To use another evaluator for one test, copy the system settings, override the model, and use the resulting factory for that test's assertions.
 
