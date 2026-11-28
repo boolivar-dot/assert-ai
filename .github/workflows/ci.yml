@@ -1,5 +1,9 @@
 name: CI
-on: push
+on:
+  push:
+    branches-ignore:
+      - gh-pages
+      - release-please--branches--*
 permissions:
   contents: write
   pull-requests: write
@@ -8,6 +12,7 @@ env:
   BUILD_JDK_DISTRIBUTION: 'temurin'
 jobs:
   build:
+    if: ${{ ! (startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
     name: ${{ matrix.suite }}
     runs-on: ubuntu-latest
     strategy:
