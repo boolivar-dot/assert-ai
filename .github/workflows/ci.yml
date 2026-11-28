@@ -5,16 +5,19 @@ on:
       - gh-pages
       - release-please--branches--*
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 env:
   BUILD_JDK_VERSION: '25'
   BUILD_JDK_DISTRIBUTION: 'temurin'
+  IS_DEPENDABOT: ${{ startsWith(github.ref_name, 'dependabot/') && 'yes' || '' }}
 jobs:
   build:
     if: ${{ ! (startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
     name: ${{ matrix.suite }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -25,6 +28,8 @@ jobs:
           - suite: ${{ startsWith(github.ref_name, 'dependabot/') && 'openrouter' }}
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
 
     - name: Set up JDK
       uses: actions/setup-java@v6
@@ -44,16 +49,25 @@ jobs:
         distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
         set-default: false
 
+    - name: Cache SonarQube packages
+      if: matrix.suite == 'default' && !env.IS_DEPENDABOT
+      uses: actions/cache@v6
+      with:
+        path: ~/.sonar/cache
+        key: ${{ runner.os }}-sonar
+        restore-keys: ${{ runner.os }}-sonar
+
+    - uses: SonarSource/sonarqube-auth-action@v1
+      if: matrix.suite == 'default' && !env.IS_DEPENDABOT
+
     - name: Run Gradle checks
       if: matrix.suite == 'default'
-      env:
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: >-
         ./gradlew --stacktrace
         '-PpmdAuxClasspath=${{ steps.jdk8.outputs.path }}/jre/lib/rt.jar'
         -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
         -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
-        'check'
+        ${{ env.IS_DEPENDABOT && 'check' || 'check sonar' }}
 
     - name: Run Ollama llama integration tests
       if: matrix.suite == 'llama'
@@ -81,6 +95,9 @@ jobs:
     needs: build
     if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'release/') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
