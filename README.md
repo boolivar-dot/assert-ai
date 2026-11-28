@@ -3,15 +3,36 @@
 assert-ai provides AssertJ-style assertions for testing AI model responses in Java.
 
 ```java
-assertAiThat("42")
-    .isRelevantResponseTo("The Answer to the Ultimate Question of Life, the Universe, and Everything");
+@Test
+void testDeepThought() {
+    assertAiThat("42")
+        .isRelevantResponseTo("The Answer to the Ultimate Question of Life, the Universe, and Everything");
+}
 ```
 
 Pass the response from your application to `assertAiThat` and describe what makes it acceptable. A configured language model judges the meaning of the text, so different wordings can satisfy the same assertion. The API accepts any `String`, including a human-written answer.
 
 ## Setup
 
-Add `io.github.boolivar:assert-ai-core` to your test dependencies. The built-in evaluator currently supports only the [OpenAI Chat Completions API](https://developers.openai.com/api/reference/resources/chat). Each evaluation sends a `POST` request to `/chat/completions` under the configured base URL. Choose a model that accepts system and user messages with `temperature` set to `0` and can return a one-word `Yes` or `No` verdict.
+Add `io.github.boolivar.assertai:assert-ai-core` to your test dependencies.
+
+<!-- x-release-please-start-version -->
+```xml
+<dependency>
+    <groupId>io.github.boolivar.assertai</groupId>
+    <artifactId>assert-ai-core</artifactId>
+    <version>0.0.0</version>
+    <scope>test</scope>
+</dependency>
+```
+```gradle
+dependencies {
+    testImplementation("io.github.boolivar.assertai:assert-ai-core:0.0.0")
+}
+```
+<!-- x-release-please-end -->
+
+The built-in evaluator currently supports only the [OpenAI Chat Completions API](https://developers.openai.com/api/reference/resources/chat). Each evaluation sends a `POST` request to `/chat/completions` under the configured base URL. Choose a model that accepts system and user messages with `temperature` set to `0` and can return a one-word `Yes` or `No` verdict.
 
 To use OpenAI's hosted API, set the base URL and evaluator model in `src/test/resources/assert-ai.properties` and supply your OpenAI API key through the `ASSERT_AI_APIKEY` environment variable.
 
