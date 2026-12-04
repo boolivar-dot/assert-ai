@@ -161,12 +161,24 @@ A verdict that fails the assertion raises `AssertionError`. If the evaluator rep
 
 ## Calibrating your judge
 
-Before relying on a judge in CI, run known passes and near misses against the same model, endpoint, and prompts you use in your suite. Use one assert-ai assertion per check so a grounding failure cannot hide the result of an answer check.
+Use the built-in calibration to check your judge with a synthetic return policy and a mix of correct, incorrect, and incomplete replies. Copy the same JUnit test method used in this repository:
 
-The [return-policy calibration test](assert-ai-core/src/test/java/org/bool/assertai/ReturnPolicyCalibrationTest.java) is the copyable JUnit example. It uses the same `AiAssertionCalibration` runner as the library's tests; there is no separate evaluation logic to copy. With a judge configured, run the example from this repository with:
+```java
+import org.bool.assertai.Calibration;
+import org.junit.jupiter.api.Test;
+
+import static org.bool.assertai.AiAssertions.assertAi;
+
+@Test
+void testCalibration() {
+    Calibration.run(assertAi());
+}
+```
+
+`assertAi()` uses the default configuration, just like `assertAiThat(...)`. If your tests use `AiAssertions.withConfig(...)`, pass that factory instead. The calibration makes eight judge calls and reports both unexpected verdicts and evaluation errors. It runs only when you call it; you can tag it to run it separately when selecting or changing a judge.
+
+To run the same test from this repository with a judge configured:
 
 ```sh
 ./gradlew -PtestTags=judge-calibration :assert-ai-core:test
 ```
-
-`verify()` runs every check and reports mismatches and evaluator errors together. An assertion rejection counts toward an expected rejection; a provider error never does. Use a short, non-sensitive label for each check and synthetic inputs with hosted judges. Calibration is opt-in: run it when you choose a judge or change its configuration, not before every test run.
