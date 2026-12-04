@@ -11,16 +11,21 @@ public final class AiAssertions {
         return new AiAssertionFactory(new PromptTemplateEvaluator(OpenAiAssertionEvaluator.ofConfig(config)));
     }
 
+    /** Returns the default factory configured through assert-ai's system settings. */
+    public static AiAssertionFactory assertAi() {
+        return SystemFactory.INSTANCE;
+    }
+
     public static ContextualAiAssertions givenContext(String context1, String... context) {
-        return SystemFactory.INSTANCE.givenContext(context1, context);
+        return assertAi().givenContext(context1, context);
     }
 
     public static ContextualAiAssertions givenContext(List<String> context) {
-        return SystemFactory.INSTANCE.givenContext(context);
+        return assertAi().givenContext(context);
     }
 
     public static AiAssert assertAiThat(String actual) {
-        return SystemFactory.INSTANCE.assertAiThat(actual);
+        return assertAi().assertAiThat(actual);
     }
 
     private static final class SystemFactory {
