@@ -158,3 +158,15 @@ Use `AssertAiConfig.builder()` to start with an empty configuration. Its builder
 Each assertion asks the evaluator model for a yes/no verdict. A model may recognize that “30 days from purchase” is relevant yet overlook that the policy counts from *delivery*. Try your chosen evaluator on correct answers and near misses for the assertions you use. Changing the evaluator or its version can change the result for the same reply, even at temperature zero.
 
 A verdict that fails the assertion raises `AssertionError`. If the evaluator replies with an explanation instead of a yes/no verdict, the evaluation raises `IllegalStateException`.
+
+## Calibrating your judge
+
+Before relying on a judge in CI, run known passes and near misses against the same model, endpoint, and prompts you use in your suite. Use one assert-ai assertion per check so a grounding failure cannot hide the result of an answer check.
+
+The [return-policy calibration test](assert-ai-core/src/test/java/org/bool/assertai/ReturnPolicyCalibrationTest.java) is the copyable JUnit example. It uses the same `AiAssertionCalibration` runner as the library's tests; there is no separate evaluation logic to copy. With a judge configured, run the example from this repository with:
+
+```sh
+./gradlew -PtestTags=judge-calibration :assert-ai-core:test
+```
+
+`verify()` runs every check and reports mismatches and evaluator errors together. An assertion rejection counts toward an expected rejection; a provider error never does. Use a short, non-sensitive label for each check and synthetic inputs with hosted judges. Calibration is opt-in: run it when you choose a judge or change its configuration, not before every test run.
