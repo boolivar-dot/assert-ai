@@ -1,49 +1,42 @@
 package org.bool.assertai;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.bool.assertai.AiAssertionCalibration.calibration;
 
-class AiAssertionCalibrationTest {
+class CalibrationTest {
 
     @Test
-    void testMatchesExpectedVerdicts() {
-        AiAssertionFactory accepts = new AiAssertionFactory(new PromptTemplateEvaluator(input -> true));
-        AiAssertionFactory rejects = new AiAssertionFactory(new PromptTemplateEvaluator(input -> false));
+    void testAcceptsMatchingVerdicts() {
+        AtomicInteger calls = new AtomicInteger();
+        boolean[] verdicts = {true, true, false, false, true, false, false, true};
+        AiAssertionFactory factory = new AiAssertionFactory(new PromptTemplateEvaluator(input -> verdicts[calls.getAndIncrement()]));
 
-        calibration()
-            .expectPass("accepted reply", () -> accepts.assertAiThat("actual").isSemanticallyEquivalentTo("expected"))
-            .expectRejection("rejected reply", () -> rejects.assertAiThat("actual").isSemanticallyEquivalentTo("expected"))
-            .verify();
+        Calibration.run(factory);
+
+        assertThat(calls.get()).isEqualTo(verdicts.length);
     }
 
     @Test
-    void testReportsMismatchesAndEvaluatorErrorsWithoutEchoingTheInput() {
-        AiAssertionFactory accepts = new AiAssertionFactory(new PromptTemplateEvaluator(input -> true));
-        AiAssertionFactory rejects = new AiAssertionFactory(new PromptTemplateEvaluator(input -> false));
-        AiAssertionFactory errors = new AiAssertionFactory(new PromptTemplateEvaluator(input -> {
-            throw new IllegalStateException("private evaluator details");
+    void testReportsMismatchesAndEvaluatorErrorsWithoutStoppingEarly() {
+        AtomicInteger calls = new AtomicInteger();
+        AiAssertionFactory factory = new AiAssertionFactory(new PromptTemplateEvaluator(input -> {
+            int call = calls.getAndIncrement();
+            if (call == 2) {
+                throw new IllegalStateException("private evaluator details");
+            }
+            return call != 0;
         }));
 
-        AiAssertionCalibration calibration = calibration()
-            .expectRejection("false positive", () -> accepts.assertAiThat("private reply").satisfies("{actual}"))
-            .expectRejection("unavailable judge", () -> errors.assertAiThat("private reply").satisfies("{actual}"))
-            .expectPass("false negative", () -> rejects.assertAiThat("private reply").satisfies("{actual}"));
-
-        assertThatThrownBy(calibration::verify)
+        assertThatThrownBy(() -> Calibration.run(factory))
             .isInstanceOf(AssertionError.class)
             .satisfies(error -> assertThat(error.getMessage())
-                .contains("false positive: expected rejection", "unavailable judge: evaluator error (IllegalStateException)",
-                    "false negative: expected a pass")
-                .doesNotContain("private reply", "private evaluator details"));
-    }
-
-    @Test
-    void testRejectsEmptyCalibration() {
-        assertThatThrownBy(() -> calibration().verify())
-            .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("requires at least one check");
+                .contains("correct paraphrase / grounding: expected a pass",
+                    "wrong start date / grounding: evaluator error (IllegalStateException)",
+                    "unsupported extra claim / grounding: expected rejection")
+                .doesNotContain("private evaluator details"));
+        assertThat(calls.get()).isEqualTo(8);
     }
 }
