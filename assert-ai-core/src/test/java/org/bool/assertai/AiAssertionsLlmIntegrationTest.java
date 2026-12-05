@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class AiAssertionsTest extends LlmIntegration {
+class AiAssertionsLlmIntegrationTest extends LlmIntegration {
 
     @Test
     void testRelevantResponse() {
