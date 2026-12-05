@@ -1,7 +1,8 @@
 package org.bool.assertai;
 
-import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -22,9 +23,10 @@ class CalibrationTest {
     @Test
     void testReportsMismatchesAndEvaluatorErrorsWithoutStoppingEarly() {
         AtomicInteger calls = new AtomicInteger();
+        int wrongStartGroundingCall = 2;
         AiAssertionFactory factory = new AiAssertionFactory(new PromptTemplateEvaluator(input -> {
             int call = calls.getAndIncrement();
-            if (call == 2) {
+            if (call == wrongStartGroundingCall) {
                 throw new IllegalStateException("private evaluator details");
             }
             return call != 0;
