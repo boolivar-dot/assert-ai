@@ -20,11 +20,8 @@ tasks {
             systemProperty("assert-ai.model", it)
         }
         useJUnitPlatform() {
-            val testTags = providers.gradleProperty("testTags").orNull
-            if (testTags == null) {
-                excludeTags("judge-calibration")
-            } else {
-                includeTags(testTags)
+            providers.gradleProperty("testTags").orNull?.let {
+                includeTags(it)
             }
         }
         jvmArgumentProviders.add(objects.newInstance<JavaAgentArgumentProvider>().apply {
