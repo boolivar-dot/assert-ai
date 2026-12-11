@@ -4,6 +4,7 @@ on:
     branches-ignore:
       - gh-pages
       - release-please--branches--*
+  workflow_dispatch:
 permissions:
   contents: read
 env:
@@ -12,7 +13,9 @@ env:
   IS_DEPENDABOT: ${{ startsWith(github.ref_name, 'dependabot/') && 'yes' || '' }}
 jobs:
   build:
-    if: ${{ ! (startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          !(startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -117,7 +120,9 @@ jobs:
 
   release:
     needs: [build, integration]
-    if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'release/') }}
+    if: >-
+      ${{ github.event_name == 'push' &&
+          (github.ref_name == 'master' || startsWith(github.ref_name, 'release/')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
