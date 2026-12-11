@@ -13,7 +13,7 @@ env:
   BUILD_JDK_DISTRIBUTION: 'temurin'
   RUN_SONAR: >-
     ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
-        github.actor != 'dependabot[bot]' && !startsWith(github.head_ref || github.ref_name, 'dependabot/') && 'yes' || '' }}
+        !startsWith(github.head_ref || github.ref_name, 'dependabot/') && 'yes' || '' }}
 jobs:
   build:
     if: ${{ ! (startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
