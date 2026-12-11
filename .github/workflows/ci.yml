@@ -14,9 +14,7 @@ env:
   RUN_SONAR: ${{ github.event_name != 'pull_request' && !startsWith(github.ref_name, 'dependabot/') && 'yes' || '' }}
 jobs:
   build:
-    if: >-
-      ${{ github.event_name != 'push' ||
-          !(startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
+    if: ${{ ! (startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
