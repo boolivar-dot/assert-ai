@@ -11,55 +11,12 @@ permissions:
 env:
   BUILD_JDK_VERSION: '25'
   BUILD_JDK_DISTRIBUTION: 'temurin'
-  IS_DEPENDABOT: ${{ startsWith(github.ref_name, 'dependabot/') && 'yes' || '' }}
+  RUN_SONAR: ${{ github.event_name != 'pull_request' && !startsWith(github.ref_name, 'dependabot/') && 'yes' || '' }}
 jobs:
-  pr-check:
-    name: Gradle check
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-        persist-credentials: false
-
-    - name: Set up JDK
-      uses: actions/setup-java@v6
-      with:
-        java-version: ${{ env.BUILD_JDK_VERSION }}
-        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
-
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v6
-      with:
-        cache-read-only: true
-
-    - name: Set up JDK 8
-      id: jdk8
-      uses: actions/setup-java@v6
-      with:
-        java-version: '8'
-        distribution: ${{ env.BUILD_JDK_DISTRIBUTION }}
-        set-default: false
-
-    - name: Run Gradle checks
-      run: >-
-        ./gradlew --stacktrace
-        '-PpmdAuxClasspath=${{ steps.jdk8.outputs.path }}/jre/lib/rt.jar'
-        check
-
-    - name: Upload test reports
-      if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v7
-      with:
-        name: reports
-        path: '**/build/reports/**/*'
-
   build:
     if: >-
-      ${{ github.event_name == 'workflow_dispatch' ||
-          (github.event_name == 'push' &&
-           !(startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs'))) }}
+      ${{ github.event_name != 'push' ||
+          !(startsWith(github.event.head_commit.message, 'chore:') || startsWith(github.event.head_commit.message, 'docs')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -68,6 +25,7 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        persist-credentials: false
 
     - name: Set up JDK
       uses: actions/setup-java@v6
@@ -87,7 +45,7 @@ jobs:
         set-default: false
 
     - name: Cache SonarQube packages
-      if: ${{ !env.IS_DEPENDABOT }}
+      if: ${{ env.RUN_SONAR }}
       uses: actions/cache@v6
       with:
         path: ~/.sonar/cache
@@ -95,7 +53,7 @@ jobs:
         restore-keys: ${{ runner.os }}-sonar
 
     - uses: SonarSource/sonarqube-auth-action@v1
-      if: ${{ !env.IS_DEPENDABOT }}
+      if: ${{ env.RUN_SONAR }}
 
     - name: Run Gradle checks
       run: >-
@@ -103,7 +61,7 @@ jobs:
         '-PpmdAuxClasspath=${{ steps.jdk8.outputs.path }}/jre/lib/rt.jar'
         -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
         -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
-        ${{ env.IS_DEPENDABOT && 'check' || 'check sonar' }}
+        ${{ env.RUN_SONAR && 'check sonar' || 'check' }}
 
     - name: Upload test reports
       if: ${{ !cancelled() }}
