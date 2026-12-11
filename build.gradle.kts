@@ -1,3 +1,17 @@
+buildscript {
+    dependencies {
+        components {
+            withModule("com.kohlschutter.junixsocket:junixsocket-core") {
+                allVariants {
+                    withFiles {
+                        removeAllFiles()
+                    }
+                }
+            }
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.sonarqube)
     alias(libs.plugins.versioning)
