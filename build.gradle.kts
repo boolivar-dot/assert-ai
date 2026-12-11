@@ -1,3 +1,24 @@
+buildscript {
+    dependencies {
+        components {
+            withModule("pl.allegro.tech.build:axion-release-plugin") {
+                allVariants {
+                    withDependencies {
+                        val group = "com.kohlschutter.junixsocket"
+                        val core = find { it.group == group && it.name == "junixsocket-core" }
+                        if (core != null) {
+                            val version = core.versionConstraint.requiredVersion
+                            remove(core)
+                            add("$group:junixsocket-common:$version")
+                            add("$group:junixsocket-native-common:$version")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.sonarqube)
     alias(libs.plugins.versioning)
