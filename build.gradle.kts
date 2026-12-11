@@ -1,10 +1,17 @@
 buildscript {
     dependencies {
         components {
-            withModule("com.kohlschutter.junixsocket:junixsocket-core") {
+            withModule("pl.allegro.tech.build:axion-release-plugin") {
                 allVariants {
-                    withFiles {
-                        removeAllFiles()
+                    withDependencies {
+                        val group = "com.kohlschutter.junixsocket"
+                        val core = find { it.group == group && it.name == "junixsocket-core" }
+                        if (core != null) {
+                            val version = core.versionConstraint.requiredVersion
+                            remove(core)
+                            add("$group:junixsocket-common:$version")
+                            add("$group:junixsocket-native-common:$version")
+                        }
                     }
                 }
             }
